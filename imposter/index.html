@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ইমপোস্টার</title>
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<style>
+/* VOICE: playful, sneaky party game at a night-time adda
+   IDEA: a secret card passed hand to hand; one hooded figure has red eyes
+   PICTURE: hooded sprites on a dark green field, a red-eyed one peeking
+   COLOUR and TYPE: night green field, alarm red accent, mint paper panels; Baloo Da 2 + Hind Siliguri
+   LAYOUT: game shell: fixed HUD, one phone-width column, screens swap with springy motion */
+:root{--g:#0b8a5f;--gd:#044a33;--gn:#023524;--r:#f42a41;--rd:#a10f22;--mint:#e9fbf2;--ink:#0b1f17;--mute:#4b6359}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:#021a11}
+body{margin:0;min-height:100dvh;color:var(--ink);font:17px/1.55 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip;padding-top:calc(64px + env(safe-area-inset-top))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 55% at 50% -8%,rgba(244,42,65,.32),transparent 60%),radial-gradient(90% 50% at 50% 108%,rgba(31,214,147,.22),transparent 60%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Ctext x='8' y='26' font-size='18' font-family='sans-serif' font-weight='900' fill='%2331d693' fill-opacity='.07'%3E%3F%3C/text%3E%3Ccircle cx='44' cy='44' r='2' fill='%2331d693' fill-opacity='.12'/%3E%3C/svg%3E") 0 0/60px 60px,linear-gradient(#063524,#021a11)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;box-shadow:inset 0 0 120px rgba(0,0,0,.7)}
+h1,h2,button,.disp{font-family:"Baloo Da 2","Hind Siliguri",sans-serif}
+button{position:relative;overflow:hidden;font-size:18px;font-weight:800;min-height:48px;border-radius:16px;border:0;cursor:pointer;padding:10px 18px;color:#fff;background:linear-gradient(#16b07b,#077150);box-shadow:0 5px 0 #023524,0 9px 16px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3);transition:transform .12s,box-shadow .12s;touch-action:manipulation}
+button:not(:disabled):active{transform:translateY(4px);box-shadow:0 1px 0 #023524,inset 0 2px 0 rgba(255,255,255,.3)}
+button:focus-visible,input:focus-visible{outline:3px solid #ffd84a;outline-offset:2px}
+button.red{background:linear-gradient(#ff5068,#b3122a);box-shadow:0 5px 0 #5a0611,0 9px 16px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3)}
+button.ghost{background:linear-gradient(#ffffff,#d9f3e6);color:var(--gd);border:2px solid #9fdcc0;box-shadow:0 4px 0 #5fae8b}
+button:disabled{opacity:.5;filter:saturate(.4);cursor:not-allowed}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}@keyframes rip{to{transform:scale(2.4);opacity:0}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* HUD */
+.hud{position:fixed;top:0;left:0;right:0;z-index:30;height:calc(60px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 10px 0;display:flex;align-items:center;gap:8px;background:linear-gradient(#0d6b4a,#033322);box-shadow:0 3px 0 var(--r),0 4px 0 #5a0611,0 10px 20px rgba(0,0,0,.55)}
+.hbtn{flex:none;width:46px;height:46px;min-height:46px;padding:0;border-radius:14px;background:linear-gradient(#18a374,#05553a);box-shadow:0 4px 0 #011a12,inset 0 2px 0 rgba(255,255,255,.25);display:grid;place-items:center}
+.hbtn svg{width:24px;height:24px}
+.htitle{flex:1;font:800 21px/1.1 "Baloo Da 2",sans-serif;color:#fff;text-shadow:0 2px 0 #011a12;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpill{flex:none;font:800 14px "Baloo Da 2",sans-serif;color:#fff;background:linear-gradient(#ff5068,#c3142d);padding:4px 12px;border-radius:999px;box-shadow:0 3px 0 #5a0611;white-space:nowrap}
+.snd.off .wave{display:none}.snd:not(.off) .x{display:none}
+body[data-scr="s-menu"] .hud{background:transparent;box-shadow:none}
+body[data-scr="s-menu"] .htitle{visibility:hidden}
+body[data-scr="s-menu"]:not(.hub) #backBtn{visibility:hidden}
+
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.scr{display:none}.scr.on{display:block;animation:scrIn .45s cubic-bezier(.2,1.25,.35,1)}
+@keyframes scrIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+.panel{position:relative;background:linear-gradient(#f6fffb,#d8f2e4);border:3px solid #2bb37f;border-radius:24px;box-shadow:0 0 0 3px #023524,0 8px 0 #011a12,0 16px 26px rgba(0,0,0,.45),inset 0 2px 0 #fff;padding:18px 16px;margin:6px 3px 22px}
+.panel h2{margin:0 0 10px;font:800 22px/1.2 "Baloo Da 2",sans-serif;color:var(--gd)}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.meta h2{margin-bottom:10px}
+.cnt{font:800 15px "Baloo Da 2",sans-serif;color:#fff;background:linear-gradient(#ff5068,#c3142d);padding:2px 12px;border-radius:999px;box-shadow:0 2px 0 #5a0611;white-space:nowrap}
+.ribbon{position:relative;z-index:0;display:block;margin:6px auto 22px;width:max-content;max-width:86%;padding:9px 30px 7px;background:linear-gradient(#ff4a62,#b3122a);color:#fff;font:800 24px/1.15 "Baloo Da 2",sans-serif;text-shadow:0 2px 0 #5a0611;border-radius:12px;box-shadow:0 0 0 3px #1fd693,0 5px 0 3px #011a12;text-align:center}
+.ribbon::before,.ribbon::after{content:"";position:absolute;z-index:-1;top:12px;width:30px;height:100%;background:#7c0a1a;box-shadow:0 3px 0 #011a12}
+.ribbon::before{left:-22px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,35% 50%)}
+.ribbon::after{right:-22px;clip-path:polygon(0 0,100% 0,65% 50%,100% 100%,0 100%)}
+.go{width:100%;min-height:62px;font-size:23px;border-radius:20px}
+.go.red:not(:disabled).pulse{animation:breathe 2.2s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 5px 0 #5a0611,0 0 0 8px rgba(244,42,65,.25),0 9px 16px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3)}}
+.btns{display:flex;gap:12px}.btns>*{flex:1}
+.cta{position:sticky;bottom:0;z-index:5;margin:0 -14px;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(rgba(2,26,17,0),rgba(2,26,17,.94) 40%)}
+.face{display:inline-grid;place-items:center;border-radius:50%;color:#fff;font-weight:800;font-family:"Baloo Da 2",sans-serif;flex:none;overflow:hidden;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#011a12;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 0 0 2px #1fd693;opacity:0;pointer-events:none;transition:.2s;font-size:16px;width:max-content;max-width:90vw;text-align:center;z-index:80}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<header class="hud">
+  <button class="hbtn" id="backBtn" aria-label="পেছনে যাও"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <b class="htitle" id="hudTitle"></b>
+  <span class="hpill" id="hudPill" hidden></span>
+  <button class="hbtn snd" id="sndBtn" aria-label="শব্দ চালু/বন্ধ"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path class="wave" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+</header>
+
+<style>
+#s-menu.on{display:flex}
+#s-menu{min-height:calc(100dvh - 120px);flex-direction:column;justify-content:center;gap:20px;padding-bottom:10px}
+.hero{text-align:center}
+.crowd{display:block;width:min(420px,100%);height:auto;margin:0 auto -10px}
+.crowd .bob{animation:bob 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.crowd .b2{animation-delay:.4s}.crowd .b3{animation-delay:.8s}.crowd .b4{animation-delay:1.2s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.crowd .sus{animation:peek 3.2s ease-in-out infinite;transform-origin:50% 100%;transform-box:fill-box}
+@keyframes peek{0%,70%,100%{transform:rotate(0)}78%{transform:rotate(-7deg)}86%{transform:rotate(6deg)}}
+.crowd .eye{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35}}
+.logo{margin:0;font:800 clamp(58px,17vw,90px)/.95 "Baloo Da 2",sans-serif;color:#fff;-webkit-text-stroke:4px #011a12;paint-order:stroke fill;text-shadow:0 5px 0 #011a12,0 9px 0 #000,0 16px 30px rgba(0,0,0,.6);animation:logoIn .7s cubic-bezier(.3,1.7,.5,1) both;position:relative;display:inline-block}
+.logo b{color:var(--r);display:inline-block;transform:rotate(12deg);animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(-8deg) scale(1.1)}}
+@keyframes logoIn{from{opacity:0;scale:2.4}}
+.tag{margin:10px 0 0;color:#bdf3da;font-weight:600;font-size:16px}
+.menu{display:grid;gap:16px;padding:0 4px}
+.mbtn{display:flex;align-items:center;gap:14px;text-align:left;min-height:84px;padding:10px 16px;font-size:25px;line-height:1.15;border-radius:22px}
+.mbtn small{display:block;font:600 14px/1.3 "Hind Siliguri",sans-serif;opacity:.9;margin-top:2px}
+.mbtn .mi{width:56px;height:56px;border-radius:16px;background:rgba(0,0,0,.18);box-shadow:inset 0 2px 4px rgba(0,0,0,.25);display:grid;place-items:center;flex:none}
+.mbtn .mi svg{width:38px;height:38px}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mbtn.sm{min-height:64px;font-size:20px;justify-content:center;gap:8px}
+.mbtn.sm .mi{width:40px;height:40px;background:var(--gd)}.mbtn.sm .mi svg{width:26px;height:26px}
+</style>
+<main>
+<section class="scr on" id="s-menu">
+  <div class="hero">
+    <svg class="crowd" viewBox="0 0 420 150" aria-hidden="true">
+      <defs><g id="hood"><path d="M-30 120 C-34 60 -26 20 0 14 C26 20 34 60 30 120Z"/><ellipse cx="0" cy="52" rx="17" ry="14" fill="#011a12"/></g></defs>
+      <ellipse cx="210" cy="140" rx="200" ry="12" fill="#011a12" opacity=".7"/>
+      <g class="bob" fill="#d9f6e8"><use href="#hood" x="56" y="26"/><circle cx="50" cy="78" r="3" fill="#fff"/><circle cx="62" cy="78" r="3" fill="#fff"/></g>
+      <g class="bob b2" fill="#bfeedd"><use href="#hood" x="128" y="14"/><circle cx="122" cy="66" r="3" fill="#fff"/><circle cx="134" cy="66" r="3" fill="#fff"/></g>
+      <g class="bob b3" fill="#bfeedd"><use href="#hood" x="292" y="14"/><circle cx="286" cy="66" r="3" fill="#fff"/><circle cx="298" cy="66" r="3" fill="#fff"/></g>
+      <g class="bob b4" fill="#d9f6e8"><use href="#hood" x="364" y="26"/><circle cx="358" cy="78" r="3" fill="#fff"/><circle cx="370" cy="78" r="3" fill="#fff"/></g>
+      <g class="sus"><use href="#hood" x="210" y="4" fill="#f42a41"/><path d="M188 124 C186 70 194 30 210 18 C204 44 202 84 204 124Z" fill="#ff8090" opacity=".45"/>
+        <path d="M198 52 l10 3 M222 52 l-10 3" stroke="#f42a41" stroke-width="3" stroke-linecap="round"/><circle class="eye" cx="203" cy="57" r="3.6" fill="#ff3b52"/><circle class="eye" cx="217" cy="57" r="3.6" fill="#ff3b52"/></g>
+    </svg>
+    <h1 class="logo">ইমপোস্টার<b>?</b></h1>
+    <p class="tag">সবাই জানে শব্দটা… শুধু একজন ছাড়া।</p>
+  </div>
+  <div class="menu">
+    <button class="mbtn red" id="mPlay"><span class="mi"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="6" width="20" height="28" rx="4" fill="#fff" transform="rotate(-10 18 20)"/><rect x="14" y="8" width="20" height="28" rx="4" fill="#ffd84a" stroke="#7c0a1a" stroke-width="2"/><text x="24" y="28" text-anchor="middle" font-size="18" font-weight="900" fill="#7c0a1a" font-family="Baloo Da 2">?</text></svg></span><span>খেলা শুরু<small>এক ফোন, হাতে হাতে ঘুরবে</small></span></button>
+    <div class="mrow">
+      <button class="mbtn sm ghost" id="mRules"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 4h9l3 3v13H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg></span>নিয়ম</button>
+      <button class="mbtn sm ghost" id="mScore"><span class="mi"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4h10v4a5 5 0 01-10 0z"/><path d="M10 13h4v4h3v3H7v-3h3z"/></svg></span>পয়েন্ট</button>
+    </div>
+  </div>
+</section>
+
+<style>
+#plist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.prow{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 8px;border-radius:20px;background:linear-gradient(#ffffff,#e2f6ec);border:2px solid #a6dfc4;box-shadow:0 4px 0 #6cb894;animation:slide .35s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes slide{from{opacity:0;transform:scale(.8)}}
+.prow .face{width:54px;height:54px;font-size:24px;box-shadow:0 0 0 3px #fff,0 4px 0 rgba(0,0,0,.25)}
+.prow input{width:100%;text-align:center;font:800 16px "Baloo Da 2",sans-serif;padding:6px 8px;min-height:42px;border-radius:12px;background:#fff;border:2px solid #c6ebd9;color:var(--ink)}
+.prow button{position:absolute;top:6px;right:6px;width:32px;height:32px;min-height:32px;padding:0;border-radius:50%;font-size:18px;line-height:1;background:#fff;border:2px solid #a6dfc4;box-shadow:0 2px 0 #6cb894;color:var(--rd)}
+.addslot{width:100%;margin-top:12px;min-height:54px;border-style:dashed!important;font-size:19px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cat{display:flex;align-items:center;gap:8px;min-height:56px;padding:6px 24px 6px 10px;font-size:17px;text-align:left;border-radius:16px;background:linear-gradient(#fff,#e2f6ec);color:var(--gd);border:2px solid #a6dfc4;box-shadow:0 4px 0 #6cb894}
+.cat .ci{font-size:24px;line-height:1;flex:none}
+.cat[aria-pressed=true]{background:linear-gradient(#16b07b,#077150);color:#fff;border-color:#04603f;box-shadow:0 4px 0 #023524,inset 0 2px 0 rgba(255,255,255,.3)}
+.cat[aria-pressed=true]::after{content:"✓";position:absolute;top:4px;right:8px;font-size:14px;color:#ffd84a}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:2px dashed #b9e4cf}
+.row:first-of-type{border-top:0}
+.step{display:flex;align-items:center;gap:6px;flex:none}
+.step button{width:44px;min-height:44px;padding:0;font-size:24px}
+.step b{min-width:2.2em;text-align:center;font:800 22px "Baloo Da 2",sans-serif;color:var(--gd)}
+.sw{appearance:none;width:58px;height:34px;border-radius:99px;background:#b9d8c9;position:relative;cursor:pointer;flex:none;margin:0;box-shadow:inset 0 3px 4px rgba(0,0,0,.2)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 3px rgba(0,0,0,.3);transition:left .2s cubic-bezier(.3,1.6,.5,1)}
+.sw:checked{background:#16b07b}.sw:checked::after{left:27px}
+.rules ol{margin:0;padding-left:1.3em}.rules li{margin-bottom:8px}
+</style>
+<section class="scr" id="s-setup">
+  <h2 class="ribbon">খেলোয়াড়</h2>
+  <div class="panel">
+    <div class="meta"><h2>কারা খেলবে?</h2><span class="cnt" id="pCnt"></span></div>
+    <div id="plist"></div>
+    <button class="ghost addslot" id="addP">+ খেলোয়াড় যোগ করো</button>
+    <p class="hint">কমপক্ষে ৩ জন লাগবে। নাম মনে রাখা হবে।</p>
+  </div>
+  <div class="panel">
+    <h2>বিষয় বেছে নাও</h2>
+    <div class="cats" id="cats"></div>
+  </div>
+  <div class="panel">
+    <h2>সেটিং</h2>
+    <div class="row"><span>ইমপোস্টার কতজন</span><div class="step"><button data-k="imp" data-d="-1" aria-label="কমাও">−</button><b id="v-imp"></b><button data-k="imp" data-d="1" aria-label="বাড়াও">+</button></div></div>
+    <div class="row"><span>আলোচনার সময় (মিনিট)</span><div class="step"><button data-k="min" data-d="-1" aria-label="কমাও">−</button><b id="v-min"></b><button data-k="min" data-d="1" aria-label="বাড়াও">+</button></div></div>
+    <div class="row"><label for="hintSw">ইমপোস্টারকে বিষয়টা জানাও (সহজ মোড)</label><input type="checkbox" class="sw" id="hintSw" checked></div>
+  </div>
+  <div class="panel" id="live" hidden><div class="meta"><h2>চলতি পয়েন্ট</h2><span class="cnt" id="liveN"></span></div><table class="score" id="liveScore"></table><button class="ghost finish" id="finish2">খেলা শেষ — চূড়ান্ত র‍্যাঙ্কিং</button></div>
+  <div class="cta"><button class="go red pulse" id="start">খেলা শুরু করো</button></div>
+</section>
+
+<style>
+.pass{text-align:center;color:#fff;margin-bottom:6px}
+.pass .step-n{display:inline-block;font:800 14px "Baloo Da 2",sans-serif;color:#011a12;background:#1fd693;padding:2px 12px;border-radius:999px;box-shadow:0 2px 0 #04603f}
+.pass .giveto{margin-top:8px;color:#bdf3da}
+.pass .who{display:flex;align-items:center;justify-content:center;gap:10px;font:800 clamp(32px,9vw,44px)/1.1 "Baloo Da 2",sans-serif;color:#ffd84a;text-shadow:0 3px 0 #011a12;margin:2px 0 8px}
+.pass .who .face{width:46px;height:46px;font-size:21px;box-shadow:0 0 0 3px #fff}
+.prog{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.prog i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}.prog i.d{background:#1fd693}.prog i.c{background:#ffd84a;box-shadow:0 0 0 3px rgba(255,216,74,.3)}
+.flip{perspective:1200px;height:min(360px,52vh);margin:14px 4px 22px;cursor:pointer}
+.fin{position:relative;height:100%;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.35,.5,1)}
+.flip.open .fin{transform:rotateY(180deg)}
+.flip.pop .fin{animation:nudge .5s}
+@keyframes nudge{30%{transform:rotateY(-14deg) scale(1.03)}}
+.fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:28px;display:grid;place-items:center;text-align:center;padding:22px;overflow:hidden}
+.fc.front{background:radial-gradient(circle at 50% 40%,#139067,#044a33 70%);border:4px solid #1fd693;box-shadow:0 0 0 4px #011a12,0 10px 0 #000,0 18px 30px rgba(0,0,0,.5);color:#fff}
+.fc.front::before{content:"";position:absolute;inset:12px;border:2px dashed rgba(255,255,255,.3);border-radius:20px}
+.fc.front::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 14px,transparent 14px 28px)}
+.fc.front .q{font:800 120px/1 "Baloo Da 2",sans-serif;color:#ffd84a;text-shadow:0 6px 0 #011a12;animation:qbob 2s ease-in-out infinite}
+@keyframes qbob{50%{transform:translateY(-8px) rotate(-6deg)}}
+.fc.front .lbl{position:relative;z-index:1;font-weight:600;color:#d9f6e8}
+.tapme{display:inline-block;margin-top:10px;font:800 17px "Baloo Da 2",sans-serif;background:#fff;color:var(--gd);padding:6px 16px;border-radius:999px;box-shadow:0 4px 0 #011a12;animation:breathe2 1.6s ease-in-out infinite}
+@keyframes breathe2{50%{transform:scale(1.07)}}
+.fc.back{transform:rotateY(180deg);background:linear-gradient(#fffef8,#eef9f3);border:4px solid #2bb37f;box-shadow:0 0 0 4px #011a12,0 10px 0 #000,0 18px 30px rgba(0,0,0,.5);color:var(--ink)}
+.fc.back.imp{background:radial-gradient(circle at 50% 35%,#ff4a62,#8f0b1d 75%);border-color:#ffd84a;color:#fff}
+.fc.back .lbl{font-size:16px;opacity:.85}
+.fc.back .word{font:800 clamp(38px,11vw,58px)/1.1 "Baloo Da 2",sans-serif;margin:8px 0;text-wrap:balance;color:var(--gd)}
+.fc.back.imp .word{color:#fff;text-shadow:0 4px 0 #5a0611}
+.fc.back .tagc{display:inline-block;margin-top:6px;font:800 15px "Baloo Da 2",sans-serif;padding:3px 14px;border-radius:999px;background:#d8f2e4;color:var(--gd)}
+.fc.back.imp .tagc{background:rgba(0,0,0,.25);color:#ffe9a8}
+.mask{width:96px;height:auto;display:block;margin:0 auto 4px}
+</style>
+<section class="scr" id="s-reveal">
+  <div class="pass">
+    <span class="step-n" id="r-step"></span>
+    <div class="giveto">ফোনটা দাও</div>
+    <div class="who" id="r-name"></div>
+    <div class="prog" id="r-prog"></div>
+  </div>
+  <div class="flip" id="r-flip" role="button" tabindex="0" aria-label="কার্ড উল্টাও">
+    <div class="fin">
+      <div class="fc front"><div style="position:relative;z-index:1"><div class="q">?</div><div class="lbl">অন্য কেউ যেন না দেখে!</div><span class="tapme">ট্যাপ করে কার্ড উল্টাও</span></div></div>
+      <div class="fc back" id="r-back"></div>
+    </div>
+  </div>
+  <button class="go" id="r-btn">আমার কার্ড দেখাও</button>
+</section>
+
+<style>
+.starter{text-align:center;font-size:18px}.starter b{color:var(--rd);font:800 24px "Baloo Da 2",sans-serif;display:block}
+.timer{position:relative;width:min(270px,70vw);aspect-ratio:1;margin:4px auto 26px;border-radius:50%;background:radial-gradient(circle,#0b5a40,#022a1c 70%);box-shadow:0 0 0 6px #011a12,0 0 0 10px #1fd693,0 10px 0 6px #000,0 20px 40px rgba(0,0,0,.5)}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.timer .t{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(46px,14vw,66px)/1 "Baloo Da 2",sans-serif;color:#fff;text-shadow:0 4px 0 #011a12}
+.timer.hot{animation:hot .8s ease-in-out infinite}
+@keyframes hot{50%{box-shadow:0 0 0 6px #011a12,0 0 0 10px #f42a41,0 10px 0 6px #000,0 0 50px rgba(244,42,65,.8)}}
+.timer.paused .t{opacity:.5}
+</style>
+<section class="scr" id="s-talk">
+  <div class="panel starter">প্রথম ক্লু দেবে<b id="t-first"></b><span class="hint">তারপর ঘড়ির কাঁটার দিকে পালা চলবে।</span></div>
+  <div class="timer" id="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle id="t-arc" cx="50" cy="50" r="42" fill="none" stroke="#1fd693" stroke-width="9" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="0"/></svg><div class="t" id="t-left"></div></div>
+  <div class="btns"><button class="ghost" id="t-pause">থামাও</button><button class="red" id="t-vote">ভোট দাও</button></div>
+</section>
+
+<style>
+.vlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vlist button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:104px;padding:10px 6px;font-size:17px;line-height:1.15;background:linear-gradient(#fff,#e2f6ec);color:var(--gd);border:2px solid #a6dfc4;box-shadow:0 4px 0 #6cb894}
+.vlist .face{width:48px;height:48px;font-size:21px;box-shadow:0 0 0 3px #fff}
+.vlist button[aria-pressed=true]{background:linear-gradient(#ff5068,#b3122a);color:#fff;border-color:#7c0a1a;box-shadow:0 4px 0 #5a0611;animation:sel .35s cubic-bezier(.3,1.7,.5,1)}
+.vlist button[aria-pressed=true]::after{content:"সন্দেহ!";position:absolute;top:8px;right:-24px;transform:rotate(30deg);background:#ffd84a;color:#5a0611;font-size:12px;padding:1px 24px}
+@keyframes sel{from{transform:scale(.85)}}
+</style>
+<section class="scr" id="s-vote">
+  <h2 class="ribbon">কে ইমপোস্টার?</h2>
+  <div class="panel"><p class="hint" id="v-hint" style="margin:0 0 12px;font-size:16px"></p><div class="vlist" id="vlist"></div></div>
+  <div class="cta"><button class="go red" id="v-go" disabled>ফলাফল দেখাও</button></div>
+</section>
+
+<style>
+.res{position:relative;text-align:center;border-radius:26px;padding:26px 18px;color:#fff;margin:6px 3px 22px;box-shadow:0 0 0 3px #011a12,0 8px 0 #000,0 16px 26px rgba(0,0,0,.45);overflow:hidden;animation:stampIn .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes stampIn{from{transform:scale(1.6) rotate(-6deg);opacity:0}}
+.res h2{font-size:clamp(34px,10vw,48px);line-height:1.05;margin:0 0 6px;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.res.win{background:radial-gradient(circle at 50% 0,#22c98d,#066a48 70%);border:3px solid #1fd693}
+.res.lose{background:radial-gradient(circle at 50% 0,#ff4a62,#8f0b1d 70%);border:3px solid #ffd84a}
+.res .kv{display:inline-block;margin:12px 6px 0;font-size:15px;background:rgba(0,0,0,.22);border-radius:16px;padding:6px 16px}.res .kv b{font:800 24px/1.2 "Baloo Da 2",sans-serif;display:block}
+.guess{display:flex;gap:10px;margin-top:12px}.guess>*{flex:1}
+.score{width:100%;border-collapse:separate;border-spacing:0 6px}
+.score td{padding:8px 6px;background:#fff;vertical-align:middle}
+.score td:first-child{border-radius:14px 0 0 14px}.score td:last-child{border-radius:0 14px 14px 0;text-align:right;font:800 21px "Baloo Da 2",sans-serif;white-space:nowrap;color:var(--gd)}
+.score .pos{width:2.8em}.score .pos span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#d8f2e4;font:800 16px "Baloo Da 2",sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.score tr.r1 .pos span{background:linear-gradient(#ffe27a,#e8b923);color:#3a2a00}.score tr.r2 .pos span{background:linear-gradient(#eef2f5,#b9c2cb);color:#222}.score tr.r3 .pos span{background:linear-gradient(#f0b47a,#c47b3c);color:#2a1400}
+.score .nm{display:flex;align-items:center;gap:8px;font-weight:600}.score .nm .face{width:32px;height:32px;font-size:15px}
+.score .up{color:#fff;background:#16b07b;font:800 13px "Baloo Da 2",sans-serif;padding:0 8px;border-radius:999px;margin-left:4px;animation:sel .5s cubic-bezier(.3,1.7,.5,1)}
+.finish{width:100%;margin-top:12px}
+</style>
+<section class="scr" id="s-res">
+  <div class="res" id="res"></div>
+  <div class="panel" id="g-panel"><h2>শেষ সুযোগ!</h2><p style="margin:0">ইমপোস্টার কি শব্দটা ঠিক বলতে পেরেছে?</p><div class="guess"><button class="red" id="g-yes">হ্যাঁ, পেরেছে</button><button class="ghost" id="g-no">না</button></div></div>
+  <div class="panel"><div class="meta"><h2>পয়েন্ট টেবিল</h2><span class="cnt" id="roundN"></span></div><table class="score" id="score"></table><p class="hint">ইমপোস্টার জিতলে +২, বাকিরা জিতলে প্রত্যেকে +১</p></div>
+  <div class="btns"><button class="ghost" id="toSetup">সেটিং</button><button class="red" id="again">পরের রাউন্ড</button></div>
+  <button class="ghost finish" id="finish1">খেলা শেষ — চূড়ান্ত র‍্যাঙ্কিং</button>
+</section>
+
+<style>
+.champ{position:relative;text-align:center;background:radial-gradient(circle at 50% 0,#22c98d,#044a33 75%);color:#fff;border:3px solid #ffd84a;border-radius:26px;padding:22px 16px 26px;margin:6px 3px 22px;box-shadow:0 0 0 3px #011a12,0 8px 0 #000,0 16px 26px rgba(0,0,0,.45)}
+.champ svg{width:120px;height:auto;display:block;margin:0 auto 6px;animation:logoIn .8s cubic-bezier(.3,1.7,.5,1) both}
+.champ h2{font-size:clamp(34px,10vw,48px);line-height:1.05;margin:4px 0;color:#ffd84a;text-shadow:0 4px 0 #011a12}
+.champ p{margin:0;opacity:.92}
+</style>
+<section class="scr" id="s-final">
+  <div class="champ">
+    <svg viewBox="0 0 120 110" aria-hidden="true"><path d="M30 14h60v26c0 20-14 34-30 34S30 60 30 40Z" fill="#e8b923"/><path d="M60 14h30v26c0 20-14 34-30 34Z" fill="#c99a12"/><path d="M30 22H14c0 18 8 28 20 28M90 22h16c0 18-8 28-20 28" fill="none" stroke="#e8b923" stroke-width="6"/><rect x="52" y="72" width="16" height="14" fill="#c99a12"/><rect x="36" y="86" width="48" height="12" rx="4" fill="#e8b923"/><path d="M38 20h8v22c0 8 4 14 8 18-10-2-16-10-16-20Z" fill="#fff" opacity=".45"/></svg>
+    <p>চূড়ান্ত বিজয়ী</p>
+    <h2 id="f-win"></h2>
+    <p id="f-sub"></p>
+  </div>
+  <div class="panel"><h2>চূড়ান্ত র‍্যাঙ্কিং</h2><table class="score" id="f-score"></table></div>
+  <button class="go red" id="newGame">নতুন খেলা শুরু করো</button>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:48;background:rgba(1,14,9,.78);display:flex;align-items:flex-end;justify-content:center;padding:calc(70px + env(safe-area-inset-top)) 8px 0;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.mbox{width:min(540px,100%);max-height:100%;display:flex;flex-direction:column;background:linear-gradient(#f6fffb,#d8f2e4);border:3px solid #2bb37f;border-bottom:0;border-radius:26px 26px 0 0;box-shadow:0 0 0 3px #023524,0 -10px 30px rgba(0,0,0,.5);animation:sheetUp .38s cubic-bezier(.2,1.2,.4,1)}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 8px 20px;font:800 23px "Baloo Da 2",sans-serif;color:var(--gd)}
+.mx{width:46px;height:46px;min-height:46px;padding:0;border-radius:50%!important;font-size:26px;line-height:1}
+.mbody{overflow:auto;padding:4px 18px calc(22px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+</style>
+<div class="modal" id="mRulesBox" hidden><div class="mbox" role="dialog" aria-modal="true" aria-label="কীভাবে খেলবে">
+  <div class="mhead">কীভাবে খেলবে?<button class="ghost mx" data-close aria-label="বন্ধ করো">×</button></div>
+  <div class="mbody rules"><ol>
+    <li>ফোনটা একে একে সবার হাতে দাও। প্রত্যেকে গোপনে নিজের কার্ড উল্টে দেখবে।</li>
+    <li>সবাই একই গোপন শব্দ পাবে — শুধু ইমপোস্টার পাবে না।</li>
+    <li>পালা করে শব্দটা নিয়ে একটা করে ছোট ক্লু বলো। খুব সহজ ক্লু দিলে ইমপোস্টার ধরে ফেলবে!</li>
+    <li>ইমপোস্টার ভান করবে যেন সে শব্দটা জানে।</li>
+    <li>সময় শেষে সবাই মিলে ভোট দাও কে ইমপোস্টার।</li>
+    <li>ধরা পড়লেও ইমপোস্টার যদি শব্দটা ঠিক অনুমান করতে পারে, সে-ই জিতবে!</li>
+    <li>পয়েন্ট: ইমপোস্টার জিতলে +২, বাকিরা জিতলে প্রত্যেকে +১। "খেলা শেষ" চাপলে চূড়ান্ত র‍্যাঙ্কিং।</li>
+  </ol></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.HUB='../index.html';</script>
+<script>
+{
+const CATS={
+ 'খাবার':['বিরিয়ানি','ফুচকা','চটপটি','খিচুড়ি','পান্তা ভাত','ইলিশ ভাজা','হালিম','জিলাপি','রসগোল্লা','ভাপা পিঠা','আলু ভর্তা','কাচ্চি','শিঙাড়া','সমুচা','মিষ্টি দই','দুধ চা','বোরহানি','মুড়ি'],
+ 'জায়গা':['কক্সবাজার','সুন্দরবন','চা বাগান','রেলস্টেশন','হাসপাতাল','মসজিদ','স্কুল','কাঁচাবাজার','বিমানবন্দর','লঞ্চ ঘাট','সিনেমা হল','সেন্ট মার্টিন','শহীদ মিনার','চিড়িয়াখানা','বিয়েবাড়ি','চায়ের দোকান','গ্রামের হাট'],
+ 'প্রাণী':['বাঘ','হাতি','গরু','ছাগল','বিড়াল','কুকুর','ইলিশ মাছ','কুমির','বানর','ময়ূর','কাক','দোয়েল','সাপ','হাঁস','মুরগি','মশা','ব্যাঙ'],
+ 'পেশা':['ডাক্তার','শিক্ষক','রিকশাওয়ালা','পুলিশ','কৃষক','জেলে','দর্জি','নাপিত','ইঞ্জিনিয়ার','পাইলট','দোকানদার','বাবুর্চি','ড্রাইভার','উকিল','সাংবাদিক','ইমাম','ফেরিওয়ালা'],
+ 'জিনিসপত্র':['ছাতা','মোবাইল','লুঙ্গি','গামছা','হারিকেন','চশমা','ঘড়ি','তালা','বালিশ','কলম','হাতপাখা','টর্চ','আয়না','চাবি','নকশিকাঁথা','টুপি','হাঁড়ি'],
+ 'খেলাধুলা':['ক্রিকেট','ফুটবল','হাডুডু','দাবা','লুডু','ক্যারম','ব্যাডমিন্টন','গোল্লাছুট','কানামাছি','ঘুড়ি ওড়ানো','সাঁতার','দৌড়','ডাংগুলি','বউচি','মার্বেল','রুমাল চুরি'],
+ 'যানবাহন':['রিকশা','সিএনজি','বাস','ট্রেন','লঞ্চ','নৌকা','ভ্যান','সাইকেল','মোটরসাইকেল','বিমান','ট্রাক','অ্যাম্বুলেন্স','স্টিমার','টেম্পু','হেলিকপ্টার','মেট্রোরেল'],
+ 'উৎসব ও দিন':['ঈদুল ফিতর','কোরবানির ঈদ','পহেলা বৈশাখ','বিজয় দিবস','একুশে ফেব্রুয়ারি','বিয়ে','জন্মদিন','গায়ে হলুদ','শবে বরাত','ইফতার','সেহরি','নবান্ন','বইমেলা','চাঁদরাত']
+};
+const CICON={'খাবার':'🍛','জায়গা':'📍','প্রাণী':'🐅','পেশা':'👷','জিনিসপত্র':'☂️','খেলাধুলা':'🏏','যানবাহন':'🛺','উৎসব ও দিন':'🌙'};
+const AVC=['#e0334d','#1f7ae0','#e88a12','#7b3fd1','#0f9d6b','#d6336c','#0e8fa8','#8a5a2b','#5c6bc0','#c2185b'];
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEG=(()=>{try{return new Intl.Segmenter('bn',{granularity:'grapheme'})}catch(e){return null}})();
+const first=s=>{s=String(s).trim()||'?';if(SEG){for(const g of SEG.segment(s))return g.segment}return [...s][0]};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let st={players:['খেলোয়াড় ১','খেলোয়াড় ২','খেলোয়াড় ৩','খেলোয়াড় ৪'],cats:Object.keys(CATS),imp:1,min:3,hint:true,snd:true};
+try{const s=JSON.parse(localStorage.getItem('imp-bn')||'null');if(s)Object.assign(st,s)}catch(e){}
+if(st.snd==null)st.snd=true;
+const save=()=>{try{localStorage.setItem('imp-bn',JSON.stringify(st))}catch(e){}};
+let score={},rounds=0,used=new Set(),G=null,timer=null,lastGain={};
+try{const s=JSON.parse(localStorage.getItem('imp-bn-score')||'null');if(s){score=s.score||{};rounds=s.rounds||0}}catch(e){}
+const saveScore=()=>{try{localStorage.setItem('imp-bn-score',JSON.stringify({score,rounds}))}catch(e){}};
+const names=()=>st.players.map((p,i)=>p.trim()||'খেলোয়াড় '+bn(i+1));
+const faceOf=(name,idx)=>`<span class="face" style="background:${AVC[(idx<0?[...name].length:idx)%AVC.length]}">${esc(first(name))}</span>`;
+const faceByName=n=>faceOf(n,names().indexOf(n));
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){if(!st.snd)return null;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,t0,d,type,v,f2){const c=ac();if(!c)return;const t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();o.type=type||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.15,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t0,d,v,freq,q){const c=ac();if(!c)return;const len=Math.ceil(c.sampleRate*d),buf=c.createBuffer(1,len,c.sampleRate),a=buf.getChannelData(0);for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*(1-i/len);const s=c.createBufferSource();s.buffer=buf;const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;const g=c.createGain();g.gain.value=v;s.connect(f).connect(g).connect(c.destination);s.start(c.currentTime+t0)}
+const sfx={
+ tap:()=>tone(660,0,.06,'sine',.07),
+ flip:()=>{noise(0,.18,.45,2400,.8);tone(520,.05,.12,'sine',.05,880)},
+ sneak:()=>{[220,262,208,196].forEach((f,i)=>tone(f,i*.14,.2,'triangle',.12))},
+ tick:()=>tone(1200,0,.04,'square',.04),
+ alarm:()=>{for(let i=0;i<3;i++){tone(880,i*.3,.15,'square',.07);tone(660,i*.3+.15,.15,'square',.07)}},
+ win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,i===3?.6:.18,'triangle',.17))},
+ lose:()=>{[392,349,311,262].forEach((f,i)=>tone(f,i*.16,.3,'triangle',.13))},
+ sel:()=>tone(440,0,.1,'triangle',.1,660)
+};
+const drawSnd=()=>$('sndBtn').classList.toggle('off',!st.snd);
+$('sndBtn').onclick=()=>{st.snd=!st.snd;save();drawSnd();sfx.tap()};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- confetti ---------- */
+const cv=$('fx'),cx=cv.getContext('2d');let P=[],raf=0,DPR=1;
+function fit(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR}
+addEventListener('resize',fit);fit();
+function burst(x,y,n,colors){if(RM)return;for(let i=0;i<n;i++){const a=-Math.PI/2+(Math.random()-.5)*1.8,sp=9*(.4+Math.random());
+  P.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,dec:.008+Math.random()*.008,s:6+Math.random()*7,c:colors[i%colors.length],r:Math.random()*6,vr:(Math.random()-.5)*.3})}
+  if(!raf)raf=requestAnimationFrame(loop)}
+function loop(){cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,innerWidth,innerHeight);P=P.filter(p=>p.life>0&&p.y<innerHeight+40);
+  for(const p of P){p.vx*=.985;p.vy+=.2;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=p.dec;cx.globalAlpha=Math.max(0,Math.min(1,p.life*1.6));cx.fillStyle=p.c;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+  cx.globalAlpha=1;raf=P.length?requestAnimationFrame(loop):0}
+const party=c=>{burst(innerWidth*.2,innerHeight*.75,50,c);burst(innerWidth*.8,innerHeight*.75,50,c)};
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.disabled||RM)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),i=document.createElement('span');i.className='rip';i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),650)});
+let tT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- scoring ---------- */
+function rankHTML(list,gain){
+  const rows=Object.entries(score).filter(([p])=>!list||list.includes(p)).sort((a,b)=>b[1]-a[1]);
+  let rank=0,prev=null;
+  return rows.map(([p,s],i)=>{if(s!==prev){rank=i+1;prev=s}
+    const g=gain&&gain[p]?`<span class="up">+${bn(gain[p])}</span>`:'';
+    return `<tr class="r${rank}"><td class="pos"><span>${bn(rank)}</span></td><td><span class="nm">${faceByName(p)}<span>${esc(p)}${g}</span></span></td><td>${bn(s)}</td></tr>`}).join('')||'<tr><td>এখনও কোনো পয়েন্ট নেই</td></tr>';
+}
+function drawLive(){
+  const has=rounds>0;$('live').hidden=!has;
+  if(has){$('liveScore').innerHTML=rankHTML();$('liveN').textContent=bn(rounds)+' রাউন্ড'}
+}
+function finishGame(){
+  if(G&&!G.scored&&G.caught!=null)award('crew');
+  clearInterval(timer);
+  const rows=Object.entries(score).sort((a,b)=>b[1]-a[1]);
+  const top=rows.length?rows[0][1]:0,winners=rows.filter(r=>r[1]===top).map(r=>r[0]);
+  $('f-win').textContent=rows.length?winners.join(' ও '):'—';
+  $('f-sub').textContent=rows.length?`${bn(top)} পয়েন্ট · মোট ${bn(rounds)} রাউন্ড${winners.length>1?' · সমান সমান!':''}`:'কোনো রাউন্ড খেলা হয়নি';
+  $('f-score').innerHTML=rankHTML();
+  show('s-final');
+  if(rows.length){sfx.win();party(['#ffd84a','#1fd693','#f42a41','#fff'])}
+}
+
+/* ---------- shell ---------- */
+const TITLES={'s-menu':'','s-setup':'নতুন খেলা','s-reveal':'গোপন কার্ড','s-talk':'আলোচনা','s-vote':'ভোট','s-res':'ফলাফল','s-final':'চূড়ান্ত ফলাফল'};
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo({top:0});
+  document.body.dataset.scr=id;$('hudTitle').textContent=TITLES[id]||'';
+  const pl=$('hudPill');let t='';if(G&&['s-reveal','s-talk','s-vote','s-res'].includes(id))t='রাউন্ড '+bn(id==='s-res'&&G.scored?rounds:rounds+1);
+  pl.textContent=t;pl.hidden=!t}
+if(window.HUB)document.body.classList.add('hub');
+let backT=0;
+function goBack(){
+  const m=document.querySelector('.modal:not([hidden])');if(m){m.hidden=true;return true}
+  const cur=(document.querySelector('.scr.on')||{}).id;
+  if(cur==='s-menu'){if(window.HUB){location.href=window.HUB;return true}return false}
+  if(cur==='s-setup'){show('s-menu');return true}
+  if(cur==='s-res'||cur==='s-final'){if(cur==='s-res'&&!G.scored)award('crew');drawLive();show('s-setup');return true}
+  const now=Date.now();
+  if(now-backT<2500){clearInterval(timer);G=null;drawLive();show('s-setup');return true}
+  backT=now;toast('রাউন্ড বাতিল করতে আবার পেছনে চাপো');return true}
+window.appBack=()=>goBack();
+try{window.CPApp&&CPApp.bar&&CPApp.bar('#033322')}catch(e){}
+$('backBtn').onclick=()=>{sfx.tap();goBack()};
+$('mPlay').onclick=()=>{sfx.tap();show('s-setup')};
+$('mRules').onclick=()=>{sfx.tap();$('mRulesBox').hidden=false};
+$('mScore').onclick=()=>{sfx.tap();if(rounds>0){drawLive();show('s-setup');setTimeout(()=>$('live').scrollIntoView({behavior:'smooth',block:'center'}),300)}else toast('এখনও কোনো রাউন্ড খেলা হয়নি')};
+document.addEventListener('click',e=>{const m=e.target.closest('.modal');if(m&&(e.target===m||e.target.closest('[data-close]'))){sfx.tap();m.hidden=true}});
+
+/* ---------- setup ---------- */
+function maxImp(){return Math.max(1,Math.floor((st.players.length-1)/2))}
+function drawPlayers(){
+  $('plist').innerHTML=st.players.map((p,i)=>`<div class="prow"><span class="face" id="av${i}" style="background:${AVC[i%AVC.length]}">${esc(first(p||'খ'))}</span><input value="${esc(p)}" data-i="${i}" aria-label="খেলোয়াড় ${bn(i+1)}-এর নাম" maxlength="20"><button data-del="${i}" aria-label="মুছে ফেলো" ${st.players.length<=3?'hidden':''}>×</button></div>`).join('');
+  $('pCnt').textContent=bn(st.players.length)+' জন';
+  st.imp=Math.min(st.imp,maxImp());drawSet();
+}
+function drawCats(){$('cats').innerHTML=Object.keys(CATS).map(c=>`<button class="cat" aria-pressed="${st.cats.includes(c)}" data-c="${esc(c)}"><span class="ci" aria-hidden="true">${CICON[c]||'🎲'}</span>${esc(c)}</button>`).join('')}
+function drawSet(){$('v-imp').textContent=bn(st.imp);$('v-min').textContent=bn(st.min);$('hintSw').checked=st.hint;$('start').disabled=st.cats.length===0||st.players.length<3}
+$('plist').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){st.players[+i]=e.target.value;save();const a=$('av'+i);if(a)a.textContent=first(e.target.value||'খ')}});
+$('plist').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d&&st.players.length>3){sfx.tap();st.players.splice(+d.dataset.del,1);save();drawPlayers()}});
+$('addP').onclick=()=>{if(st.players.length>=15){toast('সর্বোচ্চ ১৫ জন');return}sfx.tap();st.players.push('খেলোয়াড় '+bn(st.players.length+1));save();drawPlayers();const ins=$('plist').querySelectorAll('input');ins[ins.length-1].select()};
+$('cats').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(!c)return;sfx.sel();const k=c.dataset.c;st.cats=st.cats.includes(k)?st.cats.filter(x=>x!==k):[...st.cats,k];save();drawCats();drawSet()});
+document.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{sfx.tap();const k=b.dataset.k,d=+b.dataset.d;
+  if(k==='imp')st.imp=Math.min(maxImp(),Math.max(1,st.imp+d));else st.min=Math.min(10,Math.max(1,st.min+d));save();drawSet()});
+$('hintSw').onchange=e=>{sfx.tap();st.hint=e.target.checked;save()};
+
+/* ---------- round ---------- */
+function startGame(){
+  const ps=names();
+  const cat=st.cats[Math.floor(Math.random()*st.cats.length)];
+  let pool=CATS[cat].filter(w=>!used.has(w));if(!pool.length){CATS[cat].forEach(w=>used.delete(w));pool=CATS[cat]}
+  const word=pool[Math.floor(Math.random()*pool.length)];used.add(word);
+  const idx=ps.map((_,i)=>i).sort(()=>Math.random()-.5);
+  G={ps,cat,word,imps:new Set(idx.slice(0,st.imp)),turn:0,open:false,votes:new Set(),first:ps[Math.floor(Math.random()*ps.length)],caught:null,scored:false};
+  ps.forEach(p=>{if(!(p in score))score[p]=0});
+  sfx.flip();drawReveal();show('s-reveal');
+}
+const MASK='<svg class="mask" viewBox="0 0 100 70" aria-hidden="true"><path d="M50 6C24 6 6 18 6 34c0 18 14 30 28 30 8 0 12-8 16-8s8 8 16 8c14 0 28-12 28-30C94 18 76 6 50 6z" fill="#011a12"/><path d="M22 32l18 4-4 8c-8 0-14-6-14-12zM78 32l-18 4 4 8c8 0 14-6 14-12z" fill="#ff3b52"/></svg>';
+function drawReveal(){
+  const n=G.ps.length;
+  $('r-step').textContent=`${bn(G.turn+1)} / ${bn(n)}`;
+  $('r-name').innerHTML=faceOf(G.ps[G.turn],G.turn)+esc(G.ps[G.turn]);
+  $('r-prog').innerHTML=G.ps.map((_,i)=>`<i class="${i<G.turn?'d':i===G.turn?'c':''}"></i>`).join('');
+  $('r-flip').classList.toggle('open',G.open);
+  const b=$('r-back');
+  if(G.open){
+    if(G.imps.has(G.turn)){
+      b.className='fc back imp';
+      b.innerHTML=`<div>${MASK}<div class="lbl">শশশ…</div><div class="word">তুমিই ইমপোস্টার!</div>${st.hint?`<span class="tagc">বিষয়: ${esc(G.cat)}</span>`:''}<div class="lbl" style="margin-top:8px">ধরা না পড়ে ভান করে যাও।${G.imps.size>1?'<br>আরও '+bn(G.imps.size-1)+' জন ইমপোস্টার আছে।':''}</div></div>`;
+    }else{
+      b.className='fc back';
+      b.innerHTML=`<div><div class="lbl">গোপন শব্দ</div><div class="word">${esc(G.word)}</div><span class="tagc">${CICON[G.cat]||''} ${esc(G.cat)}</span></div>`;
+    }
+  }
+  $('r-btn').textContent=!G.open?'আমার কার্ড দেখাও':G.turn===n-1?'লুকাও ও আলোচনা শুরু করো':'লুকাও ও পরের জনকে দাও';
+  $('r-btn').className='go'+(G.open?' red':'');
+}
+function revealTap(){
+  if(!G)return;
+  if(!G.open){G.open=true;drawReveal();if(G.imps.has(G.turn)){sfx.sneak();buzz([60,40,60])}else{sfx.flip();buzz(30)}return}
+  G.open=false;$('r-flip').classList.remove('open');sfx.flip();
+  setTimeout(()=>{if(!G)return;if(G.turn<G.ps.length-1){G.turn++;drawReveal();const f=$('r-flip');f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')}else startTalk()},RM?0:450);
+}
+$('r-btn').onclick=revealTap;
+$('r-flip').onclick=()=>{if(!G.open)revealTap()};
+$('r-flip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!G.open)revealTap()}};
+
+function fmt(s){return bn(Math.floor(s/60))+':'+bn(String(s%60).padStart(2,'0'))}
+function startTalk(){
+  $('t-first').textContent=G.first;
+  G.left=st.min*60;G.total=G.left;G.paused=false;$('t-pause').textContent='থামাও';$('timer').classList.remove('paused');
+  tick();clearInterval(timer);timer=setInterval(()=>{if(!G||G.paused||G.left<=0)return;G.left--;tick();if(G.left>0&&G.left<=10)sfx.tick()},1000);
+  show('s-talk');
+}
+function tick(){
+  $('t-left').textContent=G.left>0?fmt(G.left):'সময় শেষ!';
+  $('t-left').style.fontSize=G.left>0?'':'clamp(30px,8vw,40px)';
+  $('t-arc').style.strokeDashoffset=263.9*(1-G.left/G.total);
+  $('t-arc').style.stroke=G.left<=15?'#f42a41':'#1fd693';
+  $('timer').classList.toggle('hot',G.left<=15&&G.left>0);
+  if(G.left===0){clearInterval(timer);sfx.alarm();buzz([200,100,200])}
+}
+$('t-pause').onclick=()=>{sfx.tap();G.paused=!G.paused;$('t-pause').textContent=G.paused?'চালাও':'থামাও';$('timer').classList.toggle('paused',G.paused)};
+$('t-vote').onclick=()=>{sfx.tap();clearInterval(timer);G.votes=new Set();drawVote();show('s-vote')};
+
+function drawVote(){
+  const k=G.imps.size;
+  $('v-hint').textContent=`সবাই মিলে আলোচনা করে ${bn(k)} জনকে বেছে নাও।`;
+  $('vlist').innerHTML=G.ps.map((p,i)=>`<button aria-pressed="${G.votes.has(i)}" data-v="${i}">${faceOf(p,i)}<span>${esc(p)}</span></button>`).join('');
+  $('v-go').disabled=G.votes.size!==k;$('v-go').classList.toggle('pulse',G.votes.size===k);
+}
+$('vlist').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const i=+b.dataset.v;sfx.sel();
+  if(G.votes.has(i))G.votes.delete(i);else{if(G.votes.size>=G.imps.size){if(G.imps.size===1)G.votes.clear();else return}G.votes.add(i)}drawVote()});
+
+$('v-go').onclick=()=>{
+  G.caught=[...G.votes].every(i=>G.imps.has(i));G.scored=false;
+  drawRes(G.caught?null:'imp');show('s-res');
+};
+function drawRes(winner){
+  const impN=[...G.imps].map(i=>G.ps[i]).join(', ');
+  const r=$('res');
+  if(winner==null){
+    r.className='res win';
+    r.innerHTML=`<h2>ধরা পড়েছে!</h2><div>ইমপোস্টারকে চিনে ফেলেছো।</div><div class="kv">ইমপোস্টার<b>${esc(impN)}</b></div><div class="kv">গোপন শব্দ<b>${esc(G.word)}</b></div>`;
+    $('g-panel').hidden=false;sfx.win();buzz(80);
+  }else{
+    r.className='res lose';
+    r.innerHTML=`<h2>ইমপোস্টার জিতেছে!</h2><div>${G.caught?'শব্দটা ঠিক ধরে ফেলেছে!':'ভুল লোককে ধরেছো।'}</div><div class="kv">ইমপোস্টার<b>${esc(impN)}</b></div><div class="kv">গোপন শব্দ<b>${esc(G.word)}</b></div>`;
+    $('g-panel').hidden=true;
+    r.style.animation='none';void r.offsetWidth;r.style.animation='';
+    award('imp');sfx.lose();buzz([100,60,100])
+  }
+  drawScore();
+}
+function award(w){
+  if(!G||G.scored)return;G.scored=true;rounds++;lastGain={};
+  G.ps.forEach((p,i)=>{let g=0;if(w==='imp'&&G.imps.has(i))g=2;if(w==='crew'&&!G.imps.has(i))g=1;if(g){score[p]=(score[p]||0)+g;lastGain[p]=g}});
+  saveScore();
+}
+$('g-yes').onclick=()=>{sfx.tap();drawRes('imp')};
+$('g-no').onclick=()=>{sfx.tap();award('crew');$('g-panel').hidden=true;drawScore();party(['#1fd693','#fff','#ffd84a'])};
+function drawScore(){
+  $('score').innerHTML=rankHTML(G.ps,G.scored?lastGain:null);
+  $('roundN').textContent=G.scored?bn(rounds)+' রাউন্ড শেষ':'রাউন্ড '+bn(rounds+1);
+  $('hudPill').textContent='রাউন্ড '+bn(G.scored?rounds:rounds+1);
+}
+$('again').onclick=()=>{sfx.tap();if(!G.scored)award('crew');startGame()};
+$('toSetup').onclick=()=>{sfx.tap();if(!G.scored)award('crew');drawLive();show('s-setup')};
+$('finish1').onclick=()=>{sfx.tap();finishGame()};$('finish2').onclick=()=>{sfx.tap();finishGame()};
+$('newGame').onclick=()=>{sfx.tap();score={};rounds=0;lastGain={};used.clear();G=null;saveScore();drawLive();show('s-setup')};
+$('start').onclick=()=>{sfx.tap();startGame()};
+
+show('s-menu');
+drawSnd();drawPlayers();drawCats();drawSet();drawLive();
+}
+</script>
+</body>
+</html>
