@@ -102,7 +102,7 @@ const GAMES=[
  {id:'imposter',href:'imposter/index.html',title:'ইমপোস্টার',tag:'সবাই জানে শব্দটা… শুধু একজন ছাড়া।',players:'৩–১৫ জন',chips:['এক ফোন'],
   c1:'#16b07b',c2:'#05553a',c3:'#011a12',acc:'#ff5068',
   art:'<svg viewBox="0 0 100 100"><path d="M22 96C20 60 26 36 50 30c24 6 30 30 28 66z" fill="#f42a41"/><ellipse cx="50" cy="58" rx="16" ry="13" fill="#011a12"/><path d="M40 52l7 2M60 52l-7 2" stroke="#ff3b52" stroke-width="2.5" stroke-linecap="round"/><circle cx="44" cy="58" r="3.2" fill="#ff3b52"/><circle cx="56" cy="58" r="3.2" fill="#ff3b52"/><text x="70" y="30" font-size="30" font-weight="900" fill="#fff" font-family="Baloo Da 2">?</text></svg>'},
- {id:'kan-kotha',href:'kan-kotha/index.html',title:'কানকথা',tag:'রাজার কানে নাম বলো, অন্য দলকে ধরো!',players:'দুই দল · ১০–২৪ জন',chips:['এক ফোন'],hot:'নতুন',
+ {id:'kan-kotha',href:'kan-kotha/index.html',title:'কানকথা',tag:'রাজার কানে নাম বলো, অন্য দলকে ধরো!',players:'দুই দল · ১০–২৪ জন',chips:['অনলাইন','এক ফোন'],hot:'নতুন',
   c1:'#8a4fe0',c2:'#3a1366',c3:'#1a0733',acc:'#ffcf3f',
   art:'<svg viewBox="0 0 100 100"><path d="M30 98c0-26 9-40 24-40s24 14 24 40z" fill="#5a1fb0"/><circle cx="54" cy="46" r="18" fill="#f2c38b"/><ellipse cx="35" cy="48" rx="6" ry="9" fill="#e9a86a"/><path d="M38 32l3-20 8 10 5-14 5 14 8-10 3 20z" fill="#ffcf3f" stroke="#7a4f00" stroke-width="2"/><circle cx="54" cy="24" r="3" fill="#e8243c"/><path d="M46 46q3 3 6 0M58 46q3 3 6 0" stroke="#3a1a00" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M24 44q-5 4 0 8M17 39q-10 9 0 18" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="8" cy="48" r="6" fill="#ff9a33"/></svg>'}
 ];
@@ -129,6 +129,8 @@ window.appBack=()=>false;
 try{window.CPApp&&CPApp.bar&&CPApp.bar('#22154d')}catch(e){}
 /* invite links shared from চোর পুলিশ online rooms */
 try{const r=new URLSearchParams(location.search).get('room');if(r)location.replace('chor-police/index.html?room='+encodeURIComponent(r))}catch(e){}
+/* invite links shared from কানকথা online rooms */
+try{const k=new URLSearchParams(location.search).get('kk');if(k)location.replace('kan-kotha/index.html?kk='+encodeURIComponent(k))}catch(e){}
 }
 </script>
 </body>

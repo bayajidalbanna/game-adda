@@ -63,14 +63,21 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
 .face.t0,.face.t1{background:linear-gradient(var(--t1),var(--t2))}
 .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#1a0733;color:#fff;padding:12px 18px;border-radius:14px;box-shadow:0 0 0 2px var(--gold);opacity:0;pointer-events:none;transition:.2s;font-size:16px;width:max-content;max-width:90vw;text-align:center;z-index:80}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+button.teal{background:linear-gradient(#33cbd9,#08808d);box-shadow:0 5px 0 #023238,0 9px 16px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3)}
+.hpill.net::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#16d17f;margin-right:6px;box-shadow:0 0 0 2px rgba(0,0,0,.2)}
+.hpill.net.bad::before{background:#e8243c;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.lostv{position:fixed;left:10px;right:10px;top:calc(70px + env(safe-area-inset-top));z-index:40;padding:10px 14px;border-radius:14px;background:#b3122a;color:#fff;font-weight:700;text-align:center;box-shadow:0 0 0 2px #ffd84a}
 </style>
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div class="lostv" id="lostv" hidden>হোস্টের সংযোগ নেই… ফেরার অপেক্ষা করা হচ্ছে</div>
 <header class="hud">
   <button class="hbtn" id="backBtn" aria-label="পেছনে যাও"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <b class="htitle" id="hudTitle"></b>
   <span class="hpill" id="hudPill" hidden></span>
+  <span class="hpill net" id="netpill" hidden></span>
   <button class="hbtn snd" id="sndBtn" aria-label="শব্দ চালু/বন্ধ"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path class="wave" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
 </header>
 
@@ -120,6 +127,7 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
   <div class="menu">
     <button class="mbtn gold" id="mResume" hidden><span class="mi">👑</span><span>খেলা চালিয়ে যাও<small id="mResumeSub"></small></span></button>
     <button class="mbtn" id="mPlay"><span class="mi">🤫</span><span>নতুন খেলা<small>এক ফোন — ফোনটাই রাজা</small></span></button>
+    <button class="mbtn teal" id="mOnline"><span class="mi">🌐</span><span>অনলাইনে খেলো<small>সবাই নিজের ফোনে, একই রুমে</small></span></button>
     <button class="mbtn sm ghost" id="mRules">📜 নিয়ম</button>
   </div>
 </section>
@@ -144,6 +152,37 @@ main{max-width:560px;margin:0 auto;padding:14px 14px 40px}
   <div class="panel tpanel t0" id="team0"></div>
   <div class="panel tpanel t1" id="team1"></div>
   <div class="cta"><button class="go gold pulse" id="start">টস করো ও খেলা শুরু</button></div>
+</section>
+
+<style>
+.tin{width:100%;font:800 20px "Baloo Da 2",sans-serif;padding:8px 14px;min-height:52px;border-radius:14px;background:#fff;border:2px solid #e2cf9f;color:var(--ink)}
+.tin.code{text-transform:uppercase;letter-spacing:.12em;text-align:center}
+.oerr{color:#ffd0d6;font-weight:700;text-align:center;min-height:1.5em;margin:0 0 10px}
+.codep{text-align:center}
+.codep b{display:block;font:800 52px/1.1 "Baloo Da 2",sans-serif;letter-spacing:.12em;color:#4a1a8a;margin:2px 0 12px}
+.lp{cursor:pointer}
+.pchip.me{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.pchip.off{opacity:.5}
+.joinbtn{width:100%;margin-top:10px;font-size:16px;min-height:46px}
+.waitp{text-align:center;color:#e6d6ff;font-weight:600;margin:6px 0 0}
+.mytrap{display:inline-block;margin-top:4px;padding:4px 14px;border-radius:999px;background:#2a1440;color:var(--gold);font-weight:700}
+.waitbig{font:800 22px "Baloo Da 2",sans-serif;color:var(--t3);margin:6px 0 4px}
+.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+</style>
+<section class="scr" id="s-online">
+  <h2 class="ribbon">অনলাইন</h2>
+  <div class="panel"><h2>তোমার নাম</h2><input id="o-name" class="tin" maxlength="16" placeholder="নাম লেখো" autocomplete="nickname"></div>
+  <div class="panel"><h2>নতুন রুম খোলো</h2><p class="hint" style="margin:0 0 12px">রুম খুলে কোডটা বন্ধুদের পাঠাও। তোমার ফোনটাই রাজার কাজ করবে — খেলার মাঝে অ্যাপ বন্ধ কোরো না।</p><button class="go gold" id="o-host">রুম খোলো</button></div>
+  <div class="panel"><h2>বন্ধুর রুমে ঢোকো</h2><input id="o-code" class="tin code" maxlength="5" placeholder="রুম কোড" autocapitalize="characters" autocomplete="off"><button class="go teal" id="o-join" style="margin-top:12px">রুমে ঢোকো</button></div>
+  <p class="oerr" id="o-err" role="alert"></p>
+</section>
+
+<section class="scr" id="s-lobby">
+  <div class="panel codep"><span class="hint">রুম কোড</span><b id="l-code"></b><div class="btns"><button class="ghost" id="l-copy">কোড কপি</button><button class="gold" id="l-share">লিংক পাঠাও</button></div></div>
+  <div class="court" id="l-teams"></div>
+  <p class="waitp" id="l-need"></p>
+  <div class="cta"><button class="go gold" id="l-start" hidden>টস করো ও খেলা শুরু</button><p class="waitp" id="l-wait">হোস্ট খেলা শুরু করবে<span class="dots"></span></p></div>
 </section>
 
 <style>
@@ -270,7 +309,8 @@ details.logp summary::after{content:"▾"}details.logp[open] summary::after{cont
 <section class="scr" id="s-over">
   <div class="champ" id="champ"></div>
   <div class="panel"><h2>জয়ের হিসাব</h2><div class="tally" id="tally"></div><div class="stats" id="stats"></div></div>
-  <div class="btns"><button class="ghost" id="toSetup">দল বদলাও</button><button class="gold" id="again">আবার খেলো</button></div>
+  <div class="btns" id="overBtns"><button class="ghost" id="toSetup">দল বদলাও</button><button class="gold" id="again">আবার খেলো</button></div>
+  <p class="waitp" id="overWait" hidden>হোস্ট নতুন খেলা শুরু করবে<span class="dots"></span></p>
 </section>
 </main>
 
@@ -308,6 +348,7 @@ details.logp summary::after{content:"▾"}details.logp[open] summary::after{cont
 <div class="toast" id="toast" role="status"></div>
 
 <script>window.HUB='../index.html';</script>
+<script src="../mqtt.min.js"></script>
 <script>
 {
 const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
@@ -325,8 +366,9 @@ try{const s=JSON.parse(localStorage.getItem('kk-bn')||'null');if(s)Object.assign
 st.size=Math.min(MAX,Math.max(MIN,+st.size||MIN));if(!st.wins)st.wins={};
 const save=()=>{try{localStorage.setItem('kk-bn',JSON.stringify(st))}catch(e){}};
 let G=null,hist=[],sec=null;
+const ON={active:false,isHost:false,client:null,room:'',base:'',me:{id:'',name:''},keys:null,hostKey:null,hostPubStr:'',snap:null,myTrap:null,seenTs:0,seenRs:0,nudged:'',helloT:0};
 try{const s=JSON.parse(localStorage.getItem('kk-game')||'null');if(s&&s.G){G=s.G;hist=s.hist||[]}}catch(e){}
-const saveG=()=>{try{localStorage.setItem('kk-game',JSON.stringify(G?{G,hist}:null))}catch(e){}};
+const saveG=()=>{if(ON.active)return;try{localStorage.setItem('kk-game',JSON.stringify(G?{G,hist}:null))}catch(e){}};
 
 /* ---------- sound ---------- */
 let AC=null;
@@ -363,11 +405,13 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');i
 let tT=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2400)}
 
 /* ---------- shell ---------- */
-const TITLES={'s-menu':'','s-setup':'নতুন খেলা','s-toss':'টস','s-board':'রাজদরবার','s-secret':'কানে কানে','s-res':'রাজার রায়','s-over':'খেলা শেষ'};
+const TITLES={'s-menu':'','s-setup':'নতুন খেলা','s-online':'অনলাইন','s-lobby':'অনলাইন রুম','s-toss':'টস','s-board':'রাজদরবার','s-secret':'কানে কানে','s-res':'রাজার রায়','s-over':'খেলা শেষ'};
+const onScr=id=>{const s=$(id);return !!s&&s.classList.contains('on')};
+const curScr=()=>(document.querySelector('.scr.on')||{}).id;
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo({top:0});
   document.body.dataset.scr=id;$('hudTitle').textContent=TITLES[id]||'';
   const pl=$('hudPill');let t='';if(G&&['s-board','s-secret','s-res'].includes(id))t='দান '+bn(G.turns+(id==='s-res'?0:1));
-  pl.textContent=t;pl.hidden=!t}
+  pl.textContent=t;pl.hidden=!t||ON.active}
 if(window.HUB)document.body.classList.add('hub');
 let ask=null;
 function confirmBox(title,q,yes,fn){$('askT').textContent=title;$('askQ').innerHTML=q;$('askYes').textContent=yes;ask=fn;$('askBox').hidden=false}
@@ -376,11 +420,14 @@ document.addEventListener('click',e=>{const m=e.target.closest('.modal');if(m&&(
 let backT=0;
 function goBack(){
   const m=document.querySelector('.modal:not([hidden])');if(m){m.hidden=true;return true}
-  const cur=(document.querySelector('.scr.on')||{}).id;
+  const cur=curScr();
   if(cur==='s-menu'){if(window.HUB){location.href=window.HUB;return true}return false}
-  if(cur==='s-setup'){drawMenu();show('s-menu');return true}
+  if(cur==='s-setup'||cur==='s-online'){drawMenu();show('s-menu');return true}
+  if(ON.active){
+    if(cur==='s-secret'||cur==='s-res'||(cur==='s-toss'&&G)){sec=null;toBoard();return true}
+    confirmBox('রুম ছাড়বে?',ON.isHost?'তুমি হোস্ট — তুমি বের হলে সবার জন্য রুম বন্ধ হয়ে যাবে।':'খেলা থেকে বের হয়ে যাবে।','হ্যাঁ, বের হও',()=>leaveRoom(false));return true}
   if(cur==='s-toss'){show('s-setup');return true}
-  if(cur==='s-secret'||cur==='s-res'){if(G&&G.phase==='over'){finish();return true}sec=null;drawBoard();show('s-board');return true}
+  if(cur==='s-secret'||cur==='s-res'){if(G&&G.phase==='over'){finish();return true}sec=null;toBoard();return true}
   if(cur==='s-over'){drawSetup();show('s-setup');return true}
   const now=Date.now();
   if(now-backT<2500){drawMenu();show('s-menu');return true}
@@ -390,11 +437,12 @@ try{window.CPApp&&CPApp.bar&&CPApp.bar('#2c0d57')}catch(e){}
 $('backBtn').onclick=()=>{sfx.tap();goBack()};
 
 /* ---------- menu ---------- */
-function drawMenu(){const live=G&&G.phase!=='over';$('mResume').hidden=!live;
+function drawMenu(){const live=G&&G.phase!=='over'&&!ON.active;$('mResume').hidden=!live;
   if(live)$('mResumeSub').textContent=`${G.tn[0]} ${bn(nAlive(0))} জন · ${G.tn[1]} ${bn(nAlive(1))} জন`}
 $('mPlay').onclick=()=>{sfx.tap();drawSetup();show('s-setup')};
-$('mResume').onclick=()=>{sfx.tap();drawBoard();show('s-board')};
+$('mResume').onclick=()=>{sfx.tap();toBoard()};
 $('mRules').onclick=()=>{sfx.tap();$('mRulesBox').hidden=false};
+$('mOnline').onclick=()=>{sfx.tap();openOnline()};
 
 /* ---------- setup ---------- */
 const teamName=t=>(st.tn[t]||'').trim()||DEFT[t];
@@ -414,30 +462,30 @@ $('start').onclick=()=>{sfx.tap();
   if(teamName(0)===teamName(1)){toast('দুই দলের নাম আলাদা দাও');return}
   newMatch();toss()};
 
-/* ---------- game state ---------- */
+/* ---------- game rules (shared by one-phone and online play) ---------- */
 const other=t=>1-t;
 const nAlive=t=>G.alive[t].filter(Boolean).length;
 const aliveIdx=t=>G.alive[t].map((a,i)=>a?i:-1).filter(i=>i>=0);
 const canWalk=(t,i)=>G.alive[t][i]&&(i!==G.lastWalker[t]||nAlive(t)<=2);
 const nm=(t,i)=>G.names[t][i];
 const face=(t,i)=>`<span class="face t${t}">${esc(first(nm(t,i)))}</span>`;
-function log(txt,k){G.log.unshift({txt,k})}
+function log(txt,k){G.log.unshift({txt,k});if(G.log.length>80)G.log.length=80}
 function snap(){hist.push(JSON.stringify(G));if(hist.length>60)hist.shift()}
-function newMatch(){
-  const n=st.size;
-  G={tn:[teamName(0),teamName(1)],names:[0,1].map(t=>Array.from({length:n},(_,i)=>playerName(t,i))),
-     alive:[Array(n).fill(true),Array(n).fill(true)],dead:[[],[]],lastWalker:[null,null],
-     phase:'trap',team:Math.random()<.5?0:1,setter:null,trap:null,lastChance:false,res:null,log:[],catches:[0,0],turns:0,winner:null,counted:false};
-  hist=[];log(`টসে জিতেছে ${G.tn[G.team]} — ওরা প্রথমে ফাঁদ পাতবে`,'toss');saveG();
+function makeMatch(tn,names,pids){
+  const n=names[0].length,ts=((G&&G.ts)||0)+1;
+  G={tn,names,pids:pids||null,alive:[Array(n).fill(true),Array(n).fill(true)],dead:[[],[]],lastWalker:[null,null],
+     phase:'trap',team:Math.random()<.5?0:1,setter:null,setBy:null,trap:null,lastChance:false,res:null,log:[],catches:[0,0],turns:0,winner:null,counted:false,ts,rs:0};
+  hist=[];log(`টসে জিতেছে ${G.tn[G.team]} — ওরা প্রথমে ফাঁদ পাতবে`,'toss');
 }
-function setTrap(i){
+function newMatch(){const n=st.size;makeMatch([teamName(0),teamName(1)],[0,1].map(t=>Array.from({length:n},(_,i)=>playerName(t,i))));saveG()}
+function setTrap(i,by){
   snap();const T=G.team;
-  G.trap=i;G.lastChance=nAlive(T)===1;G.phase='walk';G.team=other(T);G.setter=null;
+  G.trap=i;G.setBy=by||null;G.lastChance=nAlive(T)===1;G.phase='walk';G.team=other(T);G.setter=null;
   log(`${G.tn[T]} রাজার কানে একটা নাম বলেছে${G.lastChance?' (শেষ সুযোগ)':''}`,'trap');saveG();
 }
 function walk(i){
   snap();const W=G.team,T=other(W),caught=i===G.trap;
-  G.turns++;G.lastWalker[W]=i;
+  G.turns++;G.lastWalker[W]=i;G.rs=(G.rs||0)+1;
   const r={W,i,caught,revived:null,lastChance:G.lastChance,over:false};
   if(caught){
     G.alive[W][i]=false;G.dead[W].push(i);G.catches[T]++;
@@ -448,16 +496,24 @@ function walk(i){
     log(`${nm(W,i)} (${G.tn[W]}) বেঁচে গেছে`,'safe');
     if(r.lastChance){G.winner=W;r.over=true}
   }
-  G.trap=null;G.lastChance=false;G.res=r;
+  G.trap=null;G.setBy=null;G.lastChance=false;G.res=r;
   if(r.over){G.phase='over';log(`${G.tn[G.winner]} জিতেছে!`,'rev')}
   else{G.phase='trap';G.team=W;G.setter=caught?null:i}
   saveG();
 }
 function undo(){
   if(!hist.length)return;
-  if(G.counted&&G.winner!=null){const k=G.tn[G.winner];st.wins[k]=Math.max(0,(st.wins[k]||1)-1);save()}
-  G=JSON.parse(hist.pop());sec=null;saveG();drawBoard();show('s-board');toast('আগের ধাপে ফেরানো হলো');
+  if(ON.active){if(!ON.isHost)return;if(G.phase==='over'&&G.winner!=null)H.wins[G.winner]=Math.max(0,H.wins[G.winner]-1)}
+  else if(G.counted&&G.winner!=null){const k=G.tn[G.winner];st.wins[k]=Math.max(0,(st.wins[k]||1)-1);save()}
+  G=JSON.parse(hist.pop());sec=null;saveG();
+  if(ON.active){ON.seenRs=G.rs||0;publishSnap()}
+  toBoard();toast('আগের ধাপে ফেরানো হলো');
 }
+/* online: who is who */
+const posOf=id=>{if(!G||!G.pids)return null;for(const t of [0,1]){const i=G.pids[t].indexOf(id);if(i>=0)return [t,i]}return null};
+const isOff=id=>{const p=(ON.snap&&ON.snap.players||[]).find(x=>x.id===id);return !p||!!p.off};
+const mayTrap=(t,i)=>G.setter==null||G.setter===i||(G.pids&&isOff(G.pids[t][G.setter]));
+const mePos=()=>ON.active?posOf(ON.me.id):null;
 
 /* ---------- toss ---------- */
 function toss(){
@@ -465,49 +521,89 @@ function toss(){
   $('tossRes').innerHTML='<p style="margin:0;font-size:18px">কোন দল আগে ফাঁদ পাতবে?</p>';$('tossGo').hidden=true;
   show('s-toss');
   setTimeout(()=>{c.className='coin spin'+(G.team===1?' land1':'');sfx.coin()},RM?0:350);
-  setTimeout(()=>{$('tossRes').innerHTML=`<b>${EMO[G.team]} ${esc(G.tn[G.team])}</b>টসে জিতেছে — ওরা প্রথমে ফাঁদ পাতবে!`;$('tossGo').hidden=false;sfx.safe();buzz(40)},RM?300:2050);
+  setTimeout(()=>{if(!G||!onScr('s-toss'))return;$('tossRes').innerHTML=`<b>${EMO[G.team]} ${esc(G.tn[G.team])}</b>টসে জিতেছে — ওরা প্রথমে ফাঁদ পাতবে!`;$('tossGo').hidden=false;sfx.safe();buzz(40)},RM?300:2050);
 }
-$('tossGo').onclick=()=>{sfx.tap();drawBoard();show('s-board')};
+$('tossGo').onclick=()=>{sfx.tap();toBoard()};
 
 /* ---------- board ---------- */
-function drawBoard(){
-  const T=G.team,O=other(T),act=$('act');
+function toBoard(){if(!G)return;if(G.phase==='over'&&ON.active&&onScr('s-over'))return;drawBoard();show('s-board');if(ON.active)nudge()}
+function trapperText(T){
+  if(G.setter!=null&&!(G.pids&&isOff(G.pids[T][G.setter])))return `<b>${esc(nm(T,G.setter))}</b>`;
+  return `<b>${esc(G.tn[T])}</b>-এর যে কেউ`;
+}
+function drawAct(){
+  const T=G.team,O=other(T),act=$('act'),me=mePos();
   act.className='phase t'+T;
+  const head=`<div class="kingmini">${CROWN}</div><span class="pn">${EMO[T]} ${esc(G.tn[T])}-এর পালা</span>`;
   $('lastc').hidden=!(G.phase==='walk'&&G.lastChance);
   if(G.phase==='walk'&&G.lastChance)$('lastc').innerHTML=`⚠️ ${esc(G.tn[O])}-এর শেষ সুযোগ! এবার কেউ ধরা না পড়লে ওরা হারবে।`;
-  if(G.phase==='trap'){
-    const who=G.setter!=null?`<b>${esc(nm(T,G.setter))}</b>`:`<b>${esc(G.tn[T])}</b>-এর যে কেউ`;
-    act.innerHTML=`<div class="kingmini">${CROWN}</div><span class="pn">${EMO[T]} ${esc(G.tn[T])}-এর পালা</span><h2>ফাঁদ পাতো</h2>
-      <p>${who} রাজার কাছে এসে <b>${esc(G.tn[O])}</b>-এর একজনের নাম কানে কানে বলবে।</p>
-      <button class="go gold pulse" id="toTrap">🤫 রাজার কানে নাম বলো</button>`;
-    $('toTrap').onclick=()=>{sfx.tap();openSecret()};
-  }else if(G.phase==='walk'){
-    act.innerHTML=`<div class="kingmini">${CROWN}</div><span class="pn">${EMO[T]} ${esc(G.tn[T])}-এর পালা</span><h2>কে রাজার কাছে যাবে?</h2>
-      <p>${esc(G.tn[T])}-এর একজন রাজার কাছে গিয়ে নিজের নামে চাপ দাও।</p>
-      <div class="walk">${aliveIdx(T).map(i=>`<button class="wbtn t${T}" data-w="${i}" ${canWalk(T,i)?'':'disabled'}>${face(T,i)}<span class="nm"><b>${esc(nm(T,i))}</b>${canWalk(T,i)?'':'<small>এইমাত্র গিয়েছিল</small>'}</span></button>`).join('')}</div>`;
-  }else{
+  if(G.phase==='over'){
     act.innerHTML=`<div class="kingmini">${CROWN}</div><h2>${esc(G.tn[G.winner])} জিতেছে!</h2><button class="go gold" id="toOver">ফলাফল দেখো</button>`;
-    $('toOver').onclick=()=>{sfx.tap();finish()};
+    $('toOver').onclick=()=>{sfx.tap();finish()};return;
   }
+  if(!ON.active){
+    if(G.phase==='trap'){
+      act.innerHTML=`${head}<h2>ফাঁদ পাতো</h2><p>${trapperText(T)} রাজার কাছে এসে <b>${esc(G.tn[O])}</b>-এর একজনের নাম কানে কানে বলবে।</p>
+        <button class="go gold pulse" id="toTrap">🤫 রাজার কানে নাম বলো</button>`;
+      $('toTrap').onclick=()=>{sfx.tap();openSecret()};
+    }else{
+      act.innerHTML=`${head}<h2>কে রাজার কাছে যাবে?</h2><p>${esc(G.tn[T])}-এর একজন রাজার কাছে গিয়ে নিজের নামে চাপ দাও।</p>
+        <div class="walk">${aliveIdx(T).map(i=>`<button class="wbtn t${T}" data-w="${i}" ${canWalk(T,i)?'':'disabled'}>${face(T,i)}<span class="nm"><b>${esc(nm(T,i))}</b>${canWalk(T,i)?'':'<small>এইমাত্র গিয়েছিল</small>'}</span></button>`).join('')}</div>`;
+    }
+    return;
+  }
+  /* online: each phone only sees its own move */
+  const mine=me&&me[0]===T,alive=me&&G.alive[me[0]][me[1]];
+  if(G.phase==='trap'){
+    if(mine&&alive&&mayTrap(T,me[1])){
+      act.innerHTML=`${head}<h2>ফাঁদ পাতো</h2><p>${G.setter===me[1]?'তুমি বেঁচে গেছ — এবার <b>তুমিই</b>':trapperText(T)} রাজার কানে <b>${esc(G.tn[O])}</b>-এর একজনের নাম বলবে।</p>
+        <button class="go gold pulse" id="toTrap">🤫 রাজার কানে নাম বলো</button>`;
+      $('toTrap').onclick=()=>{sfx.tap();openSecret()};
+    }else if(mine){
+      act.innerHTML=`${head}<p class="waitbig">${trapperText(T)} রাজার কানে নাম বলবে<span class="dots"></span></p><p>তোমার দল ফাঁদ পাতছে। ${alive?'':'তুমি এখন মরা ঘরে আছ।'}</p>`;
+    }else{
+      act.innerHTML=`${head}<p class="waitbig">${esc(G.tn[T])} রাজার কানে নাম বলছে<span class="dots"></span></p><p>সাবধান! এরপর তোমাদের একজনকে রাজার কাছে যেতে হবে।</p>`;
+    }
+  }else{
+    if(mine&&alive&&canWalk(T,me[1])){
+      act.innerHTML=`${head}<h2>রাজার কাছে কে যাবে?</h2><p>দলের সাথে ঠিক করো। তুমি গেলে নিচে চাপ দাও — যার নামে ফাঁদ, সে গেলেই ধরা!</p>
+        <button class="go gold pulse" id="iWalk">👣 আমি রাজার কাছে যাব</button>`;
+      $('iWalk').onclick=()=>{sfx.sel();confirmBox('রাজার কাছে যাবে?',`<div class="who">${face(T,me[1])}${esc(nm(T,me[1]))}</div>তুমি ${esc(G.tn[T])} থেকে রাজার কাছে যাচ্ছ?`,'হ্যাঁ, যাচ্ছি!',()=>sendWalk())};
+    }else if(mine){
+      act.innerHTML=`${head}<p class="waitbig">তোমার দলের কেউ রাজার কাছে যাবে<span class="dots"></span></p><p>${alive?'তুমি এইমাত্র গিয়েছিলে, তাই এবার অন্য কেউ যাবে।':'তুমি এখন মরা ঘরে আছ।'}</p>`;
+    }else{
+      const myT=G.setBy===ON.me.id&&ON.myTrap&&ON.myTrap.ts===G.ts&&ON.myTrap.turn===G.turns;
+      act.innerHTML=`${head}<p class="waitbig">${esc(G.tn[T])}-এর কেউ রাজার কাছে আসছে<span class="dots"></span></p>${myT?`<span class="mytrap">🤫 তোমার বলা নাম: ${esc(nm(T,ON.myTrap.i))}</span>`:'<p>দেখা যাক তোমাদের ফাঁদে কে পড়ে!</p>'}`;
+    }
+  }
+}
+function drawBoard(){
+  drawAct();
   [0,1].forEach(t=>{
     const s=$('side'+t);s.classList.toggle('on',G.phase!=='over'&&G.team===t);
+    const pid=i=>G.pids?G.pids[t][i]:null;
+    const chip=i=>{const id=pid(i),me=ON.active&&id===ON.me.id,off=ON.active&&id&&isOff(id);
+      return `<span class="pchip${me?' me':''}${off?' off':''}">${face(t,i)}<span>${esc(nm(t,i))}${me?' (তুমি)':''}${off?' 📴':''}</span></span>`};
     s.innerHTML=`<div class="sh"><span class="em" aria-hidden="true">${EMO[t]}</span><b>${esc(G.tn[t])}</b><span class="cnt">${bn(nAlive(t))}/${bn(G.names[t].length)}</span></div>
-      <div class="alive">${aliveIdx(t).map(i=>`<span class="pchip">${face(t,i)}<span>${esc(nm(t,i))}</span></span>`).join('')||'<span class="hint">কেউ নেই</span>'}</div>
+      <div class="alive">${aliveIdx(t).map(chip).join('')||'<span class="hint">কেউ নেই</span>'}</div>
       <div class="dead"><div class="dl">💀 মরা ঘর</div>${G.dead[t].length?`<ol>${G.dead[t].map(i=>`<li>${esc(nm(t,i))}</li>`).join('')}</ol>`:'<span class="none">খালি</span>'}</div>`;
   });
+  $('undoBtn').hidden=ON.active&&!ON.isHost;
   $('undoBtn').disabled=!hist.length;
-  $('logl').innerHTML=G.log.slice(0,40).map(l=>`<li class="k-${l.k}">${esc(l.txt)}</li>`).join('');
-  $('hudPill').textContent='দান '+bn(G.turns+1);
+  $('logl').innerHTML=(G.log||[]).slice(0,40).map(l=>`<li class="k-${esc(l.k)}">${esc(l.txt)}</li>`).join('');
+  if(!ON.active)$('hudPill').textContent='দান '+bn(G.turns+1);
 }
-$('act').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||b.disabled)return;sfx.sel();
+$('act').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b||b.disabled||ON.active)return;sfx.sel();
   const T=G.team,i=+b.dataset.w;
   confirmBox('রাজার সামনে কে?',`<div class="who">${face(T,i)}${esc(nm(T,i))}</div>${esc(G.tn[T])} থেকে রাজার কাছে এসেছে?`,'হ্যাঁ, রাজা বলুন!',()=>{walk(i);playResult()})});
 $('undoBtn').onclick=()=>{sfx.tap();confirmBox('আগের ধাপে ফিরবে?','ভুল চাপ হলে শেষ ধাপটা বাতিল হবে।','হ্যাঁ, ফিরে যাও',undo)};
 
 /* ---------- secret trap ---------- */
-function openSecret(){sec={step:'cover',sel:null};drawSecret();show('s-secret')}
+function openSecret(){
+  if(ON.active){const me=mePos();if(!me||G.phase!=='trap'||G.team!==me[0]||!G.alive[me[0]][me[1]]||!mayTrap(me[0],me[1])){toast('এখন তোমার ফাঁদ পাতার পালা নয়');toBoard();return}}
+  sec={step:ON.active?'pick':'cover',sel:null};drawSecret();show('s-secret')}
 function drawSecret(){
-  const T=G.team,O=other(T),box=$('sec');box.className='panel secret t'+T;
+  const T=ON.active&&sec.step==='done'?sec.T:G.team,O=other(T),box=$('sec');box.className='panel secret t'+T;
   const who=G.setter!=null?nm(T,G.setter):G.tn[T]+'-এর একজন';
   if(sec.step==='cover'){
     box.innerHTML=`<div class="cover">${EAR}<h2>শশশ… শুধু ${esc(who)} দেখবে!</h2><p>বাকিরা চোখ সরাও। ফোনটা আড়াল করে ধরো।</p><button class="go gold" id="secGo">নাম বেছে নিতে চাপো</button></div>`;
@@ -516,11 +612,15 @@ function drawSecret(){
     box.innerHTML=`<div class="pickh"><span class="pn" style="background:linear-gradient(#ff5068,#b3122a);box-shadow:0 3px 0 #5a0611">🤫 গোপন</span><h2 style="margin-top:8px">${esc(G.tn[O])}-এর কার নাম বলবে?</h2><p class="hint" style="margin:0 0 14px">যার নাম বলবে, সে রাজার কাছে এলেই ধরা পড়বে।</p></div>
       <div class="walk">${aliveIdx(O).map(i=>`<button class="wbtn t${O}" data-p="${i}" aria-pressed="${sec.sel===i}">${face(O,i)}<span class="nm"><b>${esc(nm(O,i))}</b>${canWalk(O,i)?'':'<small>এবার আসতে পারবে না</small>'}</span></button>`).join('')}</div>
       <button class="go gold" id="secOk" ${sec.sel==null?'disabled':''}>রাজার কানে বলো</button>`;
-    $('secOk').onclick=()=>{if(sec.sel==null)return;sfx.whisper();buzz(30);setTrap(sec.sel);sec.step='done';drawSecret()};
+    $('secOk').onclick=()=>{if(sec.sel==null)return;sfx.whisper();buzz(30);
+      const pick=sec.sel;
+      if(ON.active){if(G.phase!=='trap'||G.team!==T){toast('এর মধ্যেই ফাঁদ পাতা হয়ে গেছে');sec=null;toBoard();return}sec.T=T;sec.step='done';sendTrap(pick)}
+      else{sec.step='done';setTrap(pick)}
+      if(sec)drawSecret()};
   }else{
     box.className='panel secret';
-    box.innerHTML=`<div class="cover heard">${CROWN}<h2>রাজা শুনেছেন 🤫</h2><p>এবার ${esc(G.tn[G.team])}-এর একজন রাজার কাছে আসবে।</p><button class="go" id="secBack">ফোন রাজার কাছে রাখো</button></div>`;
-    $('secBack').onclick=()=>{sfx.tap();sec=null;drawBoard();show('s-board')};
+    box.innerHTML=`<div class="cover heard">${CROWN}<h2>রাজা শুনেছেন 🤫</h2><p>এবার ${esc(G.tn[O])}-এর একজন রাজার কাছে আসবে।</p><button class="go" id="secBack">${ON.active?'দরবারে ফেরো':'ফোন রাজার কাছে রাখো'}</button></div>`;
+    $('secBack').onclick=()=>{sfx.tap();sec=null;toBoard()};
   }
 }
 $('sec').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b||!sec||sec.step!=='pick')return;sfx.sel();sec.sel=+b.dataset.p;drawSecret()});
@@ -534,47 +634,279 @@ function playResult(){
   clearTimeout(revT);revT=setTimeout(reveal,RM?250:1500);
 }
 function reveal(){
+  if(!G||!G.res)return;
   const r=G.res,W=r.W,T=other(W),box=$('resBox'),n=esc(nm(W,r.i));
+  const me=mePos(),iAm=ON.active&&me&&me[0]===W&&me[1]===r.i;
   if(r.caught){
     box.className='res caught';
-    box.innerHTML=`<div class="stamp">ধরা পড়েছে!</div><div class="who">${face(W,r.i)}${n}</div><p>${esc(G.tn[T])} ঠিক এই নামটাই বলেছিল। ${n} মরা ঘরে গেল।</p>`+
+    box.innerHTML=`<div class="stamp">ধরা পড়েছে!</div><div class="who">${face(W,r.i)}${n}${iAm?' (তুমি)':''}</div><p>${esc(G.tn[T])} ঠিক এই নামটাই বলেছিল। ${n} মরা ঘরে গেল।</p>`+
       (r.revived!=null?`<div class="rev t${T}">🎉 ${esc(G.tn[T])}-এর <b>${esc(nm(T,r.revived))}</b> মরা ঘর থেকে ফিরে এসেছে!</div>`:'');
     sfx.caught();if(r.revived!=null)sfx.revive();buzz([300,100,300]);
   }else{
     box.className='res safe';
-    box.innerHTML=`<div class="stamp">বেঁচে গেছে!</div><div class="who">${face(W,r.i)}${n}</div><p>রাজার কানে এই নাম ছিল না।</p>`+
+    box.innerHTML=`<div class="stamp">বেঁচে গেছে!</div><div class="who">${face(W,r.i)}${n}${iAm?' (তুমি)':''}</div><p>রাজার কানে এই নাম ছিল না।</p>`+
       (r.lastChance?`<div class="rev bad">${esc(G.tn[T])}-এর শেষ সুযোগও শেষ!</div>`:'');
     sfx.safe();buzz(60);
   }
-  const a=$('resAct');
+  const a=$('resAct'),canUndo=!ON.active||ON.isHost;
+  const undoB=canUndo?'<button class="ghost" id="rUndo">↶ ভুল চাপ হয়েছে? ফিরিয়ে নাও</button>':'';
   if(r.over){
-    a.innerHTML=`<button class="go gold pulse" id="rNext">🏆 ফলাফল দেখো</button><button class="ghost" id="rUndo">↶ ভুল চাপ হয়েছে? ফিরিয়ে নাও</button>`;
+    a.innerHTML=`<button class="go gold pulse" id="rNext">🏆 ফলাফল দেখো</button>${undoB}`;
     $('rNext').onclick=()=>{sfx.tap();finish()};
-  }else if(r.caught){
-    a.innerHTML=`<button class="go gold" id="rNext">দরবারে ফেরো — ${esc(G.tn[W])} ফাঁদ পাতবে</button><button class="ghost" id="rUndo">↶ ভুল চাপ হয়েছে? ফিরিয়ে নাও</button>`;
-    $('rNext').onclick=()=>{sfx.tap();drawBoard();show('s-board')};
+  }else if(r.caught||(ON.active&&!iAm)){
+    a.innerHTML=`<button class="go gold" id="rNext">দরবারে ফেরো${ON.active?'':' — '+esc(G.tn[W])+' ফাঁদ পাতবে'}</button>${undoB}`;
+    $('rNext').onclick=()=>{sfx.tap();toBoard()};
   }else{
-    a.innerHTML=`<button class="go gold pulse" id="rNext">🤫 ${n}, এবার তুমি রাজার কানে বলো</button><div class="btns"><button class="ghost" id="rBoard">দরবার দেখো</button><button class="ghost" id="rUndo">↶ ফিরিয়ে নাও</button></div>`;
+    a.innerHTML=`<button class="go gold pulse" id="rNext">🤫 ${iAm?'এবার তুমি':n+', এবার তুমি'} রাজার কানে বলো</button><div class="btns"><button class="ghost" id="rBoard">দরবার দেখো</button>${canUndo?'<button class="ghost" id="rUndo">↶ ফিরিয়ে নাও</button>':''}</div>`;
     $('rNext').onclick=()=>{sfx.tap();openSecret()};
-    $('rBoard').onclick=()=>{sfx.tap();drawBoard();show('s-board')};
+    $('rBoard').onclick=()=>{sfx.tap();toBoard()};
   }
-  $('rUndo').onclick=()=>{sfx.tap();confirmBox('আগের ধাপে ফিরবে?','এই দানটা বাতিল হবে, ফাঁদ আগের মতোই থাকবে।','হ্যাঁ, ফিরে যাও',undo)};
+  if(canUndo)$('rUndo').onclick=()=>{sfx.tap();confirmBox('আগের ধাপে ফিরবে?','এই দানটা বাতিল হবে, ফাঁদ আগের মতোই থাকবে।','হ্যাঁ, ফিরে যাও',undo)};
 }
 
 /* ---------- game over ---------- */
 function finish(){
+  if(!G||G.winner==null)return;
   const w=G.winner,l=other(w);
-  if(!G.counted){st.wins[G.tn[w]]=(st.wins[G.tn[w]]||0)+1;G.counted=true;save();saveG()}
+  let wins;
+  if(ON.active)wins=(ON.snap&&ON.snap.wins)||[0,0];
+  else{if(!G.counted){st.wins[G.tn[w]]=(st.wins[G.tn[w]]||0)+1;G.counted=true;save();saveG()}wins=[st.wins[G.tn[0]]||0,st.wins[G.tn[1]]||0]}
   const c=$('champ');c.className='champ t'+w;
-  c.innerHTML=`<div class="big">${EMO[w]}</div><p>বিজয়ী</p><h2>${esc(G.tn[w])}</h2><p>${esc(G.tn[l])}-এর সবাই কুপোকাত!</p>`;
-  $('tally').innerHTML=[0,1].map(t=>`<span class="tn t${t}"><span class="n" style="color:var(--t2)">${bn(st.wins[G.tn[t]]||0)}</span>${EMO[t]} ${esc(G.tn[t])}</span>`).join('<span>—</span>');
+  const me=mePos(),myRes=ON.active&&me?(me[0]===w?'<p style="margin-top:6px;font-weight:700">🎉 তোমার দল জিতেছে!</p>':'<p style="margin-top:6px">এবার হলো না — পরের বার!</p>'):'';
+  c.innerHTML=`<div class="big">${EMO[w]}</div><p>বিজয়ী</p><h2>${esc(G.tn[w])}</h2><p>${G.res&&G.res.lastChance&&!G.res.caught?esc(G.tn[l])+'-এর শেষ সুযোগ কাজে লাগেনি!':esc(G.tn[l])+'-এর সবাই কুপোকাত!'}</p>${myRes}`;
+  $('tally').innerHTML=[0,1].map(t=>`<span class="tn t${t}"><span class="n" style="color:var(--t2)">${bn(wins[t]||0)}</span>${EMO[t]} ${esc(G.tn[t])}</span>`).join('<span>—</span>');
   $('stats').innerHTML=`<div><b>${bn(G.turns)}</b>মোট দান</div><div><b>${bn(G.catches[w])} – ${bn(G.catches[l])}</b>কে কতজন ধরেছে</div>`;
-  show('s-over');sfx.win();party(['#ffcf3f','#ff9a33','#33cbd9','#fff']);
+  $('overBtns').hidden=ON.active&&!ON.isHost;$('overWait').hidden=!(ON.active&&!ON.isHost);
+  $('toSetup').textContent=ON.active?'লবিতে ফেরো':'দল বদলাও';
+  show('s-over');sfx.win();if(!me||me[0]===w)party(['#ffcf3f','#ff9a33','#33cbd9','#fff']);
 }
-$('again').onclick=()=>{sfx.tap();st.size=G.names[0].length;save();newMatch();toss()};
-$('toSetup').onclick=()=>{sfx.tap();drawSetup();show('s-setup')};
+$('again').onclick=()=>{sfx.tap();if(ON.active){hostAgain();return}st.size=G.names[0].length;save();newMatch();toss()};
+$('toSetup').onclick=()=>{sfx.tap();if(ON.active){hostLobby();return}drawSetup();show('s-setup')};
+
+/* =================== ONLINE (each player on own phone) =================== */
+const HAS_NET=typeof mqtt!=='undefined';
+const BROKERS={E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt',M:'wss://test.mosquitto.org:8081'};
+const SITE='https://bayajidalbanna.github.io/game-adda/kan-kotha/';
+const ONMIN=(()=>{try{return Math.max(1,+localStorage.getItem('kk_min')||MIN)}catch(e){return MIN}})();
+try{const m=JSON.parse(localStorage.getItem('kk-online')||'null');if(m){ON.me.id=String(m.id||'').replace(/[^a-z0-9]/g,'').slice(0,12);ON.me.name=String(m.name||'').slice(0,16)}}catch(e){}
+if(!ON.me.id||ON.me.id.length<4)ON.me.id=Math.random().toString(36).slice(2,10);
+const saveMe=()=>{try{localStorage.setItem('kk-online',JSON.stringify(ON.me))}catch(e){}};saveMe();
+const cleanId=v=>typeof v==='string'&&/^[a-z0-9]{4,12}$/.test(v)?v:null;
+const cleanName=v=>String(v==null?'':v).replace(/[\u0000-\u001f]/g,'').trim().slice(0,16);
+let H=null;
+
+/* private trap names are encrypted so the other team's phones can never read them */
+const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function genKeys(){const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);const j=await crypto.subtle.exportKey('jwk',kp.publicKey);return{kp,pub:{x:j.x,y:j.y}}}
+async function derive(priv,pj){const pk=await crypto.subtle.importKey('jwk',{kty:'EC',crv:'P-256',x:String(pj.x),y:String(pj.y),ext:true},{name:'ECDH',namedCurve:'P-256'},false,[]);return crypto.subtle.deriveKey({name:'ECDH',public:pk},priv,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function enc(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return{iv:b64(iv),ct:b64(ct)}}
+async function dec(key,m){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(String(m.iv))},key,unb64(String(m.ct)));return JSON.parse(new TextDecoder().decode(pt))}
+
+function openOnline(code){
+  if(!HAS_NET){toast('অনলাইন খেলা এই মুহূর্তে চালু করা যাচ্ছে না');return}
+  $('o-name').value=ON.me.name||'';if(code)$('o-code').value=code;oErr('');show('s-online');
+  if(!ON.me.name)setTimeout(()=>$('o-name').focus(),300);
+}
+function oErr(t){$('o-err').textContent=t||''}
+function brokerUrl(code){let o=null;try{o=localStorage.getItem('kk_broker')}catch(e){}return o||BROKERS[code[0]]||BROKERS.E}
+function setNet(ok){const n=$('netpill');n.hidden=!ON.active;n.classList.toggle('bad',!ok);n.textContent=ON.room?'রুম '+ON.room:'অনলাইন'}
+function mconnect(code,will){return new Promise((res,rej)=>{let done=false;
+  const c=mqtt.connect(brokerUrl(code),{clientId:'kk_'+ON.me.id+'_'+Math.random().toString(36).slice(2,6),clean:true,connectTimeout:8000,reconnectPeriod:2500,keepalive:25,will});
+  c.on('connect',()=>{if(!done){done=true;res(c)}else onReconnect();setNet(true)});
+  c.on('offline',()=>setNet(false));c.on('reconnect',()=>setNet(false));
+  c.on('error',e=>{if(!done){done=true;try{c.end(true)}catch(x){}rej(e)}});
+  setTimeout(()=>{if(!done){done=true;try{c.end(true)}catch(x){}rej(new Error('timeout'))}},10000)})}
+function pub(sub,obj,retain){if(!ON.client)return;try{ON.client.publish(ON.base+sub,typeof obj==='string'?obj:JSON.stringify(obj),{qos:1,retain:!!retain})}catch(e){}}
+function send(m){m.id=ON.me.id;if(ON.isHost)hostMsg(m);else pub('h',m)}
+function sayHello(){ON.helloT=Date.now();send({t:'hello',name:ON.me.name,pub:ON.keys.pub})}
+function onReconnect(){if(ON.isHost){if(H)publishSnap()}else sayHello()}
+
+async function openRoom(asHost,code){
+  ON.me.name=cleanName($('o-name').value);saveMe();
+  if(!ON.me.name){oErr('আগে তোমার নাম লেখো।');$('o-name').focus();return}
+  if(!asHost&&!/^[A-Z][0-9]{4}$/.test(code)){oErr('রুম কোডটা ঠিক নেই — যেমন E1234');$('o-code').focus();return}
+  if(!(window.crypto&&crypto.subtle)){oErr('এই ফোনে অনলাইন খেলা চালানো যাচ্ছে না।');return}
+  oErr('');$('o-host').disabled=$('o-join').disabled=true;(asHost?$('o-host'):$('o-join')).textContent=asHost?'রুম খোলা হচ্ছে…':'ঢোকা হচ্ছে…';
+  try{
+    ON.keys=await genKeys();
+    if(asHost){let ok=null;
+      for(const L of ['E','H','M']){code=L+String(1000+Math.floor(Math.random()*9000));ON.base='kankotha/bd1/'+code+'/';
+        try{ok=await mconnect(code,{topic:ON.base+'s',payload:JSON.stringify({phase:'lost'}),qos:1,retain:true});break}catch(e){ok=null}}
+      if(!ok)throw new Error('net');ON.client=ok}
+    else{ON.base='kankotha/bd1/'+code+'/';ON.client=await mconnect(code,{topic:ON.base+'h',payload:JSON.stringify({t:'gone',id:ON.me.id}),qos:1,retain:false})}
+    ON.room=code;ON.isHost=asHost;ON.active=true;ON.snap=null;ON.hostKey=null;ON.hostPubStr='';ON.seenTs=0;ON.seenRs=0;ON.myTrap=null;ON.nudged='';
+    G=null;hist=[];sec=null;
+    ON.client.on('message',onMsg);
+    ON.client.subscribe([ON.base+'s',ON.base+'p/'+ON.me.id].concat(asHost?[ON.base+'h']:[]),{qos:1});
+    setNet(true);
+    $('l-code').textContent=code;$('l-teams').innerHTML='';$('l-start').hidden=!asHost;$('l-wait').hidden=asHost;$('l-need').textContent='';
+    show('s-lobby');
+    if(asHost){H={players:[{id:ON.me.id,name:ON.me.name,team:0,off:false}],v:0,phase:'lobby',wins:[0,0],keys:{}};publishSnap()}
+    else{sayHello();setTimeout(()=>{if(ON.active&&!ON.snap)leaveRoom(true,'এই কোডের কোনো রুম পাওয়া যায়নি। কোডটা আবার দেখো।')},9000)}
+  }catch(e){oErr('ইন্টারনেট সংযোগ পাওয়া যায়নি। একটু পরে আবার চেষ্টা করো।');try{ON.client&&ON.client.end(true)}catch(x){}ON.client=null;ON.active=false}
+  $('o-host').disabled=$('o-join').disabled=false;$('o-host').textContent='রুম খোলো';$('o-join').textContent='রুমে ঢোকো';
+}
+$('o-host').onclick=()=>{sfx.tap();openRoom(true)};
+$('o-join').onclick=()=>{sfx.tap();openRoom(false,$('o-code').value.toUpperCase().replace(/[^A-Z0-9]/g,''))};
+$('o-code').addEventListener('keydown',e=>{if(e.key==='Enter')$('o-join').click()});
+
+function leaveRoom(quiet,msg){
+  if(!ON.active)return;
+  try{if(ON.isHost){pub('s',{phase:'closed'},false);pub('s','',true)}else if(!quiet)send({t:'bye'})}catch(e){}
+  const c=ON.client;setTimeout(()=>{try{c&&c.end(true)}catch(e){}},400);
+  ON.client=null;ON.active=false;ON.isHost=false;ON.snap=null;ON.room='';H=null;sec=null;
+  $('netpill').hidden=true;$('lostv').hidden=true;$('overBtns').hidden=false;$('overWait').hidden=true;$('undoBtn').hidden=false;
+  loadLocal();openOnline();oErr(msg||'');
+}
+function onMsg(topic,buf){
+  const sub=topic.slice(ON.base.length),txt=buf.toString();
+  if(!txt)return;let m;try{m=JSON.parse(txt)}catch(e){return}if(!m||typeof m!=='object')return;
+  if(sub==='s'){if(!ON.isHost)onSnap(m);return}
+  if(sub==='h'){if(ON.isHost)hostMsg(m);return}
+  if(sub==='p/'+ON.me.id&&m.t==='reject')leaveRoom(true,m.why==='full'?'রুমে আর জায়গা নেই।':'এই রুমে খেলা শুরু হয়ে গেছে।');
+}
+
+/* ---- host: the host's phone is the king ---- */
+function pubG(){const o=JSON.parse(JSON.stringify(G));delete o.trap;o.log=o.log.slice(0,30);return o}
+function publishSnap(){
+  if(!H)return;H.v++;
+  const s={v:H.v,host:ON.me.id,hostPub:ON.keys.pub,phase:H.phase,tn:[teamName(0),teamName(1)],wins:H.wins,
+    players:H.players.map(p=>({id:p.id,name:p.name,team:p.team,off:!!p.off})),g:H.phase==='lobby'||!G?null:pubG()};
+  pub('s',s,true);onSnap(s);
+}
+const hostKeyFor=async p=>{if(!H.keys[p.id])H.keys[p.id]=derive(ON.keys.kp.privateKey,p.pub);return H.keys[p.id]};
+async function hostMsg(m){
+  const id=cleanId(m.id);if(!id||!H)return;
+  let p=H.players.find(x=>x.id===id);
+  if(m.t==='hello'){
+    const pk=m.pub&&typeof m.pub==='object'?{x:String(m.pub.x||'').slice(0,64),y:String(m.pub.y||'').slice(0,64)}:null;
+    if(!p){
+      if(H.phase!=='lobby'){pub('p/'+id,{t:'reject',why:'started'});return}
+      if(H.players.length>=2*MAX){pub('p/'+id,{t:'reject',why:'full'});return}
+      const c=[0,1].map(t=>H.players.filter(x=>x.team===t).length);
+      p={id,name:cleanName(m.name)||'?',team:c[0]<=c[1]?0:1,off:false};H.players.push(p);
+    }else{p.off=false;if(H.phase==='lobby')p.name=cleanName(m.name)||p.name}
+    if(pk&&id!==ON.me.id){p.pub=pk;delete H.keys[id]}
+    publishSnap();return;
+  }
+  if(!p)return;
+  if(m.t==='gone'){if(id!==ON.me.id){p.off=true;publishSnap()}return}
+  if(m.t==='bye'){if(H.phase==='lobby')H.players=H.players.filter(x=>x!==p);else p.off=true;publishSnap();return}
+  if(m.t==='team'){if(H.phase==='lobby'&&(m.team===0||m.team===1)){p.team=m.team;publishSnap()}return}
+  if(H.phase!=='play'||!G)return;
+  const pos=posOf(id);if(!pos)return;const [t,i]=pos;
+  if(m.t==='walk'){if(G.phase!=='walk'||G.team!==t||!canWalk(t,i))return;walk(i);if(G.phase==='over')H.wins[G.winner]++;publishSnap();return}
+  if(m.t==='trapx'){
+    let o=null;
+    if(id===ON.me.id)o=m.plain;
+    else{if(!p.pub)return;try{o=await dec(await hostKeyFor(p),m)}catch(e){return}}
+    const j=o&&o.i;
+    if(G.phase!=='trap'||G.team!==t||!G.alive[t][i]||!mayTrap(t,i))return;
+    if(!Number.isInteger(j)||j<0||j>=G.alive[other(t)].length||!G.alive[other(t)][j])return;
+    setTrap(j,id);publishSnap();
+  }
+}
+function lobbyCounts(){return [0,1].map(t=>H.players.filter(x=>x.team===t).length)}
+function hostStart(){
+  const c=lobbyCounts();
+  if(c[0]!==c[1]||c[0]<ONMIN){toast(`দুই দলে সমান খেলোয়াড় লাগবে, কমপক্ষে ${bn(ONMIN)} জন করে`);return false}
+  const tm=[0,1].map(t=>H.players.filter(x=>x.team===t));
+  makeMatch([teamName(0),teamName(1)],tm.map(a=>a.map(x=>x.name)),tm.map(a=>a.map(x=>x.id)));
+  H.phase='play';publishSnap();return true;
+}
+function hostAgain(){if(!ON.isHost)return;if(!hostStart())hostLobby()}
+function hostLobby(){if(!ON.isHost)return;H.phase='lobby';G=null;hist=[];publishSnap()}
+$('l-start').onclick=()=>{sfx.tap();hostStart()};
+
+/* ---- moves from this phone ---- */
+function sendWalk(){toast('রাজার কাছে যাচ্ছ…');send({t:'walk'})}
+async function sendTrap(j){
+  ON.myTrap={ts:G.ts,turn:G.turns,i:j};
+  if(ON.isHost){hostMsg({t:'trapx',id:ON.me.id,plain:{i:j}});return}
+  if(!ON.hostKey){toast('রাজার সাথে সংযোগ হচ্ছে… আবার চেষ্টা করো');return}
+  try{const e=await enc(ON.hostKey,{i:j});pub('h',{t:'trapx',id:ON.me.id,iv:e.iv,ct:e.ct})}catch(e){toast('পাঠানো যায়নি — আবার চেষ্টা করো')}
+}
+
+/* ---- everyone: draw from the shared match state ---- */
+function cleanG(g){
+  if(!g||typeof g!=='object'||!Array.isArray(g.names)||g.names.length!==2||!Array.isArray(g.alive)||!Array.isArray(g.dead)||!Array.isArray(g.pids))return null;
+  g.names=g.names.map(a=>(Array.isArray(a)?a:[]).slice(0,MAX).map(x=>cleanName(x)||'?'));
+  g.tn=(Array.isArray(g.tn)?g.tn:DEFT).slice(0,2).map((x,i)=>cleanName(x)||DEFT[i]);
+  if(!Array.isArray(g.log))g.log=[];
+  return g;
+}
+function onSnap(s){
+  if(s.phase==='closed'){leaveRoom(true,'হোস্ট রুমটা বন্ধ করে দিয়েছে।');return}
+  if(s.phase==='lost'){$('lostv').hidden=false;return}
+  if(!Array.isArray(s.players)||typeof s.phase!=='string')return;
+  if(!ON.isHost&&ON.snap&&typeof s.v==='number'&&s.host===ON.snap.host&&s.v<=ON.snap.v)return;
+  $('lostv').hidden=true;
+  s.players=s.players.slice(0,2*MAX).map(x=>({id:cleanId(x&&x.id)||'x',name:cleanName(x&&x.name)||'?',team:x&&x.team===1?1:0,off:!!(x&&x.off)}));
+  s.tn=(Array.isArray(s.tn)?s.tn:DEFT).slice(0,2).map((x,i)=>cleanName(x)||DEFT[i]);
+  s.wins=Array.isArray(s.wins)?s.wins.map(x=>Math.max(0,Math.round(+x||0))):[0,0];
+  if(!ON.isHost&&s.hostPub&&JSON.stringify(s.hostPub)!==ON.hostPubStr){ON.hostPubStr=JSON.stringify(s.hostPub);derive(ON.keys.kp.privateKey,s.hostPub).then(k=>{ON.hostKey=k}).catch(()=>{})}
+  const prev=ON.snap;ON.snap=s;
+  const inRoom=s.players.some(x=>x.id===ON.me.id);
+  if(!inRoom&&!ON.isHost){if(s.phase==='lobby'){if(Date.now()-ON.helloT>3000)sayHello();return}leaveRoom(true,'এই রুমে খেলা শুরু হয়ে গেছে।');return}
+  if(s.phase==='lobby'){G=null;sec=null;drawLobby();if(!onScr('s-lobby'))show('s-lobby');return}
+  if(!ON.isHost){const g=cleanG(s.g);if(!g)return;G=g}
+  if(!posOf(ON.me.id)&&!ON.isHost){leaveRoom(true,'এই রুমে খেলা শুরু হয়ে গেছে।');return}
+  /* a new match: toss on every phone */
+  if(G.ts!==ON.seenTs){
+    const fresh=G.turns===0&&!G.res&&G.phase==='trap';
+    ON.seenTs=G.ts;ON.seenRs=G.rs||0;ON.myTrap=null;sec=null;
+    if(fresh){toss();return}
+    if(G.phase==='over'){finish();return}
+    toBoard();return;
+  }
+  /* a new walk result: drumroll on every phone */
+  if((G.rs||0)!==ON.seenRs){
+    const newer=(G.rs||0)>ON.seenRs;ON.seenRs=G.rs||0;
+    if(newer&&G.res){sec=null;$('askBox').hidden=true;playResult();return}
+    sec=null;toBoard();toast('হোস্ট আগের ধাপে ফিরিয়েছে');return;
+  }
+  const cur=curScr();
+  if(cur==='s-board'){drawBoard();nudge()}
+  else if(cur==='s-secret'&&sec&&sec.step==='pick'&&(G.phase!=='trap')){sec=null;toBoard();toast('এর মধ্যেই ফাঁদ পাতা হয়ে গেছে')}
+  else if(cur==='s-over'&&G.phase!=='over')toBoard();
+  else if(cur==='s-lobby'||cur==='s-online')toBoard();
+  else if(cur==='s-res'||cur==='s-secret')nudge();
+}
+/* buzz when this phone has to act */
+function nudge(){
+  if(!G||G.phase==='over')return;const me=mePos();if(!me)return;
+  const [t,i]=me,need=G.team===t&&G.alive[t][i]&&(G.phase==='trap'?mayTrap(t,i):canWalk(t,i));
+  const key=G.ts+'-'+G.turns+'-'+G.phase;
+  if(need&&ON.nudged!==key){ON.nudged=key;buzz([90,60,90]);sfx.sel()}
+}
+function drawLobby(){
+  const s=ON.snap;$('l-code').textContent=ON.room;setNet(true);
+  const myT=(s.players.find(x=>x.id===ON.me.id)||{}).team;
+  $('l-teams').innerHTML=[0,1].map(t=>{const ps=s.players.filter(p=>p.team===t);
+    return `<div class="side t${t}"><div class="sh"><span class="em" aria-hidden="true">${EMO[t]}</span><b>${esc(s.tn[t])}</b><span class="cnt">${bn(ps.length)}</span></div>
+      <div class="alive">${ps.map(p=>{const me=p.id===ON.me.id,host=p.id===s.host,tap=ON.isHost&&!me;
+        return `<${tap?'button':'span'} class="pchip${me?' me':''}${p.off?' off':''}${tap?' lp':''}" ${tap?`data-mv="${esc(p.id)}" aria-label="${esc(p.name)}-কে অন্য দলে পাঠাও"`:''} style="${tap?'min-height:0;padding:3px 8px 3px 3px;font:600 14px Hind Siliguri,sans-serif;color:var(--ink);box-shadow:none;text-align:left':''}"><span class="face t${t}">${esc(first(p.name))}</span><span>${esc(p.name)}${me?' (তুমি)':''}${host?' 👑':''}${p.off?' 📴':''}</span></${tap?'button':'span'}>`}).join('')||'<span class="hint">এখনও কেউ নেই</span>'}</div>
+      ${myT!==t?`<button class="joinbtn t${t}" data-team="${t}" style="background:linear-gradient(var(--t1),var(--t2));box-shadow:0 4px 0 var(--t3)">এই দলে যাও</button>`:''}</div>`}).join('');
+  const c=[0,1].map(t=>s.players.filter(x=>x.team===t).length);
+  const ok=c[0]===c[1]&&c[0]>=ONMIN;
+  $('l-need').textContent=ok?`দুই দলে ${bn(c[0])} জন করে — খেলা শুরু করা যাবে!`:`দুই দলে সমান খেলোয়াড় লাগবে, কমপক্ষে ${bn(ONMIN)} জন করে। এখন ${bn(c[0])} — ${bn(c[1])}`+(ON.isHost?' · কাউকে অন্য দলে পাঠাতে তার নামে চাপ দাও':'');
+  $('l-start').hidden=!ON.isHost;$('l-start').disabled=!ok;$('l-wait').hidden=ON.isHost;
+}
+$('l-teams').addEventListener('click',e=>{
+  const j=e.target.closest('[data-team]');if(j){sfx.sel();send({t:'team',team:+j.dataset.team});return}
+  const mv=e.target.closest('[data-mv]');if(mv&&ON.isHost&&H&&H.phase==='lobby'){const p=H.players.find(x=>x.id===mv.dataset.mv);if(p){sfx.sel();p.team=1-p.team;publishSnap()}}});
+function shareText(){return `কানকথা খেলবে? আমার রুমে এসো!\nরুম কোড: ${ON.room}\n${SITE}?kk=${ON.room}`}
+function copyText(t,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(msg)).catch(()=>toast('রুম কোড: '+ON.room));return}toast('রুম কোড: '+ON.room)}
+$('l-copy').onclick=()=>{sfx.tap();copyText(ON.room,'রুম কোড কপি হয়েছে')};
+$('l-share').onclick=()=>{sfx.tap();const t=shareText();if(navigator.share){navigator.share({text:t}).catch(()=>{})}else copyText(t,'লিংক কপি হয়েছে — বন্ধুদের পাঠাও')};
+
+function loadLocal(){G=null;hist=[];try{const s=JSON.parse(localStorage.getItem('kk-game')||'null');if(s&&s.G){G=s.G;hist=s.hist||[]}}catch(e){}}
+addEventListener('pagehide',()=>{if(ON.active&&!ON.isHost){try{send({t:'bye'})}catch(e){}}});
 
 show('s-menu');drawSnd();drawMenu();
+/* invite link: ?kk=E1234 */
+try{const r=(new URLSearchParams(location.search).get('kk')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(r)openOnline(r)}catch(e){}
 }
 </script>
 </body>
