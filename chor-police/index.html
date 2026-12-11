@@ -422,6 +422,19 @@ body.hasbar main{padding-bottom:96px}
 .q.l{left:0}.q.r{left:50%;transform-origin:0 50%;transform:translateZ(2px) rotateY(-179deg)}
 .chit.s2 .q.r{transform:none}
 .f,.b{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.f,.b{transition:visibility 0s linear .28s}
+.chit.dragging .f,.chit.dragging .b{transition:none}
+/* iPhone Safari draws the paper's back over the writing once the chit is unfolded,
+   so each quarter's front/back is also shown or hidden from the fold state (v1 = bottom
+   half open, v2 = right half open), switching at the halfway point of each fold */
+.half.top .q.l .b{visibility:hidden}
+.half.top .q.r .f,.half.bot .q.l .f,.half.bot .q.r .f{visibility:hidden}
+.half.top .q.r .b,.half.bot .q.l .b{visibility:visible}
+.chit.v2 .half.top .q.r .f,.chit.v1 .half.bot .q.l .f{visibility:visible}
+.chit.v2 .half.top .q.r .b,.chit.v1 .half.bot .q.l .b{visibility:hidden}
+.chit.v1.v2 .half.bot .q.r .f{visibility:visible}
+.half.bot .q.r .b{visibility:visible}
+.chit.v1.v2 .half.bot .q.r .b{visibility:hidden}
 .f::after{content:"";position:absolute;inset:0;background:#3a2a10;opacity:0;transition:opacity .6s;pointer-events:none}
 .chit:not(.s2) .q.r .f::after,.chit:not(.s1) .half.bot .f::after{opacity:.35}
 .b{transform:rotateY(180deg);background:#f1e8d2;background-image:repeating-linear-gradient(180deg,transparent 0 25px,rgba(70,110,190,.13) 25px 26px),linear-gradient(135deg,rgba(255,255,255,.55),rgba(0,0,0,.08))}
@@ -474,6 +487,11 @@ body.hasbar main{padding-bottom:96px}
 .ff{background:var(--card);border:2px solid var(--line);box-shadow:0 8px 18px -14px rgba(60,0,10,.6)}
 .ff{background-image:repeating-linear-gradient(180deg,transparent 0 13px,rgba(120,120,140,.14) 13px 14px)!important}
 .ff .face{width:58px;height:58px;font-size:24px;filter:grayscale(.85) contrast(1.1)}.ff small,.fb small{font:600 14px "Hind Siliguri",sans-serif;color:var(--mute)}
+/* iPhone Safari: swap sides by visibility too, so filtered faces don't show through */
+.ff{visibility:visible;transition:visibility 0s linear .16s}
+.fb{visibility:hidden;transition:visibility 0s linear .16s}
+.file.flipped .ff{visibility:hidden}
+.file.flipped .fb{visibility:visible}
 .fb{transform:rotateY(180deg);background:#fff;color:#22070c;border:3px solid #55606e}
 .fb svg{width:54px;height:54px}
 .file.hit .fb{background:#1c0a0e;color:#fff;border-color:#e63946}.file.hit .fb small{color:#f3b2bc}
@@ -1027,7 +1045,7 @@ const PK={on:false,state:0,base:0,drag:false,x:0,y:0,p:0,cb:null,tilt:0};
 function armPeek(cb){PK.on=true;PK.state=0;PK.cb=cb;PK.drag=false;$('peekHint').hidden=false;$('peekHint').textContent='আঙুল দিয়ে চিটটা টেনে খোলো';$('d-btn').disabled=true;askMotion()}
 function disarmPeek(){PK.on=false;PK.drag=false;$('peekHint').hidden=true;clearPeekStyles()}
 function clearPeekStyles(){const c=$('chit');c.classList.remove('dragging');c.style.transform='';c.querySelectorAll('.half.bot,.q.r').forEach(x=>x.style.transform='')}
-function peekRender(p){const c=$('chit'),a=Math.min(p,1),b=Math.max(0,Math.min(1,p-1));
+function peekRender(p){const c=$('chit'),a=Math.min(p,1),b=Math.max(0,Math.min(1,p-1));c.classList.toggle('v1',a>.5);c.classList.toggle('v2',b>.5);
   c.style.transform=`translate(calc(var(--w) / 4 * ${(1-b).toFixed(3)}),calc(var(--h) / 4 * ${(1-a).toFixed(3)})) rotate(${(-8+5*a+3*b).toFixed(2)}deg)`;
   c.querySelector('.half.bot').style.transform=`translateZ(${(6*(1-a)).toFixed(2)}px) rotateX(${(178*(1-a)).toFixed(1)}deg)`;
   c.querySelectorAll('.q.r').forEach(q=>q.style.transform=`translateZ(${(2*(1-b)).toFixed(2)}px) rotateY(${(-179*(1-b)).toFixed(1)}deg)`)}
@@ -1095,7 +1113,7 @@ function land(i){
   $('floor').classList.add('live');G.busy=false;
 }
 function fillChit(r){const h=r?`<div>${ico(r.k,'cico')}<div class="cname">${r.n}</div><div class="cpts">${r.crim?'০০০':bn(r.p)}</div>${r.hide?'<div class="chide">লুকানো</div>':''}</div>`:'';document.querySelectorAll('#chit .ct').forEach(c=>c.innerHTML=h)}
-function setFold(n){const c=$('chit');c.classList.toggle('s1',n>=1);c.classList.toggle('s2',n>=2);$('bob').classList.toggle('idle',n===0);$('stage').classList.toggle('open',n>=2)}
+function setFold(n){const c=$('chit');c.classList.toggle('s1',n>=1);c.classList.toggle('s2',n>=2);c.classList.toggle('v1',n>=1);c.classList.toggle('v2',n>=2);$('bob').classList.toggle('idle',n===0);$('stage').classList.toggle('open',n>=2)}
 $('floor').addEventListener('click',e=>{
   if(ON.active){onFloorClick(e);return}
   const m=e.target.closest('.mini');if(!m||G.busy||G.cur<0||m.classList.contains('take'))return;
