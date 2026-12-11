@@ -5,7 +5,7 @@
    WHEN YOU PUBLISH A CHANGE: raise BUILD here AND "v" in version.json to the same number,
    and write what changed in "notes". */
 (function(){
-  var BUILD=2;
+  var BUILD=3;
   var SITE='https://bayajidalbanna.github.io/game-adda/';
   var me=document.currentScript&&document.currentScript.src||'';
   var web=/^https?:/.test(location.protocol);

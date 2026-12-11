@@ -1,7 +1,15 @@
 {
-  "v": 2,
-  "date": "2026-12-10",
-  "notes": ["এখন থেকে নতুন গেম বা আপডেট এলে এখানেই জানতে পারবে"],
-  "files": ["chor-police/index.html", "imposter/index.html", "kan-kotha/index.html", "version.json"],
+  "v": 3,
+  "date": "2026-12-11",
+  "notes": [
+    "বাংলায় নাম লেখার সমস্যা ঠিক করা হয়েছে",
+    "বড় নাম আর যুক্তাক্ষর এখন ঠিকঠাক দেখা যায়"
+  ],
+  "files": [
+    "chor-police/index.html",
+    "imposter/index.html",
+    "kan-kotha/index.html",
+    "version.json"
+  ],
   "apk": ""
 }

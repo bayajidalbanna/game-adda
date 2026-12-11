@@ -172,7 +172,7 @@ button.teal{background:linear-gradient(#33cbd9,#08808d);box-shadow:0 5px 0 #0232
 </style>
 <section class="scr" id="s-online">
   <h2 class="ribbon">অনলাইন</h2>
-  <div class="panel"><h2>তোমার নাম</h2><input id="o-name" class="tin" maxlength="16" placeholder="নাম লেখো" autocomplete="nickname"></div>
+  <div class="panel"><h2>তোমার নাম</h2><input spellcheck="false" autocorrect="off" id="o-name" class="tin" maxlength="60" placeholder="নাম লেখো" autocomplete="nickname"></div>
   <div class="panel"><h2>নতুন রুম খোলো</h2><p class="hint" style="margin:0 0 12px">রুম খুলে কোডটা বন্ধুদের পাঠাও। তোমার ফোনটাই রাজার কাজ করবে — খেলার মাঝে অ্যাপ বন্ধ কোরো না।</p><button class="go gold" id="o-host">রুম খোলো</button></div>
   <div class="panel"><h2>বন্ধুর রুমে ঢোকো</h2><input id="o-code" class="tin code" maxlength="5" placeholder="রুম কোড" autocapitalize="characters" autocomplete="off"><button class="go teal" id="o-join" style="margin-top:12px">রুমে ঢোকো</button></div>
   <p class="oerr" id="o-err" role="alert"></p>
@@ -355,7 +355,7 @@ const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SEG=(()=>{try{return new Intl.Segmenter('bn',{granularity:'grapheme'})}catch(e){return null}})();
-const first=s=>{s=String(s).trim()||'?';if(SEG){for(const g of SEG.segment(s))return g.segment}return [...s][0]};
+const first=s=>{s=String(s==null?'':s).trim()||'?';let g;try{g=[...new Intl.Segmenter('bn',{granularity:'grapheme'}).segment(s)].map(x=>x.segment)}catch(e){g=[...s]}let r=g[0]||'?',k=1;while(k<g.length&&(/[্‍]$/.test(r)||/^[ঁ-ঃ়া-্ৗ‌‍]/.test(g[k])))r+=g[k++];return r};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EMO=['🐯','🐟'],DEFT=['বাঘ দল','ইলিশ দল'],MIN=5,MAX=12;
 const CROWN='<svg viewBox="0 0 100 80" aria-hidden="true"><path d="M10 70l6-50 18 22 16-32 16 32 18-22 6 50z" fill="#ffcf3f" stroke="#7a4f00" stroke-width="4" stroke-linejoin="round"/><rect x="10" y="64" width="80" height="12" rx="4" fill="#f0a800" stroke="#7a4f00" stroke-width="4"/><circle cx="50" cy="48" r="7" fill="#e8243c"/><circle cx="28" cy="54" r="5" fill="#33cbd9"/><circle cx="72" cy="54" r="5" fill="#33cbd9"/></svg>';
@@ -450,8 +450,8 @@ const playerName=(t,i)=>((st.names[t]||[])[i]||'').trim()||'খেলোয়�
 function drawSetup(){
   $('v-size').textContent=bn(st.size);
   [0,1].forEach(t=>{
-    $('team'+t).innerHTML=`<div class="thead"><span class="em" aria-hidden="true">${EMO[t]}</span><input value="${esc(st.tn[t]||'')}" placeholder="${DEFT[t]}" data-tn="${t}" maxlength="18" aria-label="দলের নাম"></div>
-      <div class="nlist">${Array.from({length:st.size},(_,i)=>`<label class="nrow"><span class="face t${t}" id="f${t}-${i}">${esc(first(playerName(t,i)))}</span><input value="${esc((st.names[t]||[])[i]||'')}" placeholder="খেলোয়াড় ${bn(i+1)}" data-t="${t}" data-i="${i}" maxlength="16" aria-label="${esc(teamName(t))} খেলোয়াড় ${bn(i+1)}"></label>`).join('')}</div>`;
+    $('team'+t).innerHTML=`<div class="thead"><span class="em" aria-hidden="true">${EMO[t]}</span><input spellcheck="false" autocorrect="off" value="${esc(st.tn[t]||'')}" placeholder="${DEFT[t]}" data-tn="${t}" maxlength="60" aria-label="দলের নাম"></div>
+      <div class="nlist">${Array.from({length:st.size},(_,i)=>`<label class="nrow"><span class="face t${t}" id="f${t}-${i}">${esc(first(playerName(t,i)))}</span><input spellcheck="false" autocorrect="off" value="${esc((st.names[t]||[])[i]||'')}" placeholder="খেলোয়াড় ${bn(i+1)}" data-t="${t}" data-i="${i}" maxlength="60" aria-label="${esc(teamName(t))} খেলোয়াড় ${bn(i+1)}"></label>`).join('')}</div>`;
   });
 }
 document.querySelectorAll('.sz').forEach(b=>b.onclick=()=>{sfx.tap();st.size=Math.min(MAX,Math.max(MIN,st.size+ +b.dataset.d));if(st.size===MIN&&+b.dataset.d<0)toast('প্রতি দলে কমপক্ষে ৫ জন লাগবে');save();drawSetup()});
@@ -688,11 +688,11 @@ const HAS_NET=typeof mqtt!=='undefined';
 const BROKERS={E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt',M:'wss://test.mosquitto.org:8081'};
 const SITE='https://bayajidalbanna.github.io/game-adda/kan-kotha/';
 const ONMIN=(()=>{try{return Math.max(1,+localStorage.getItem('kk_min')||MIN)}catch(e){return MIN}})();
-try{const m=JSON.parse(localStorage.getItem('kk-online')||'null');if(m){ON.me.id=String(m.id||'').replace(/[^a-z0-9]/g,'').slice(0,12);ON.me.name=String(m.name||'').slice(0,16)}}catch(e){}
+try{const m=JSON.parse(localStorage.getItem('kk-online')||'null');if(m){ON.me.id=String(m.id||'').replace(/[^a-z0-9]/g,'').slice(0,12);ON.me.name=String(m.name||'').slice(0,60)}}catch(e){}
 if(!ON.me.id||ON.me.id.length<4)ON.me.id=Math.random().toString(36).slice(2,10);
 const saveMe=()=>{try{localStorage.setItem('kk-online',JSON.stringify(ON.me))}catch(e){}};saveMe();
 const cleanId=v=>typeof v==='string'&&/^[a-z0-9]{4,12}$/.test(v)?v:null;
-const cleanName=v=>String(v==null?'':v).replace(/[\u0000-\u001f]/g,'').trim().slice(0,16);
+const cleanName=v=>String(v==null?'':v).replace(/[\u0000-\u001f]/g,'').trim().slice(0,60);
 let H=null;
 
 /* private trap names are encrypted so the other team's phones can never read them */
